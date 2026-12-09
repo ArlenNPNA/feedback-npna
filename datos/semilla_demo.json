@@ -1,0 +1,757 @@
+{
+  "feedback": [
+    {
+      "tipo": "anecdote",
+      "de": "valeria.torres@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "fecha": "2026-09-12 11:20",
+      "items": [
+        {
+          "competencia": "Passion for Client Service",
+          "calificacion": 4,
+          "bien": "During the Texas prospecting sprint she kept the client's priorities front and center and checked in before each deliverable.",
+          "mejorar": "Push back earlier when a request doesn't fit the client's goal; she tends to say yes to everything."
+        },
+        {
+          "competencia": "Technical Capabilities",
+          "calificacion": 3,
+          "bien": "Built the prospect database cleanly and documented the criteria so others could reuse it.",
+          "mejorar": "Get more comfortable with formulas and pivot tables so analysis doesn't depend on others."
+        },
+        {
+          "competencia": "Agility",
+          "calificacion": 4,
+          "bien": "Re-scoped the database in one afternoon when the brief changed.",
+          "mejorar": ""
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s001"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "diego.herrera@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "fecha": "2026-10-08 16:05",
+      "items": [
+        {
+          "competencia": "Business Acumen",
+          "calificacion": 3,
+          "bien": "Asked good questions about the USMCA review and how it affects our clients' supply chains.",
+          "mejorar": "Connect the research to a clear 'so what' for the client before presenting it."
+        },
+        {
+          "competencia": "Leadership",
+          "calificacion": 4,
+          "bien": "Organized the team's inputs for the Chamber of Commerce pitch and kept everyone on schedule.",
+          "mejorar": "Delegate more: she took on slides others could have done."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s002"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "sofia.ramirez@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "fecha": "2026-11-14 10:40",
+      "solicitud_id": "r001",
+      "items": [
+        {
+          "competencia": "Technical Capabilities",
+          "calificacion": 5,
+          "bien": "Her onboarding quiz app is a great example of using new tools to solve a real problem. Everyone wants one now.",
+          "mejorar": "Write short documentation so the team can maintain it."
+        },
+        {
+          "competencia": "NPNA Development",
+          "calificacion": 5,
+          "bien": "She is driving the AI upskilling effort and the onboarding revamp; both are visible across the firm.",
+          "mejorar": ""
+        },
+        {
+          "competencia": "Agility",
+          "calificacion": 4,
+          "bien": "Learned Streamlit and GitHub on her own in a few weeks.",
+          "mejorar": "Ask for feedback earlier in the process instead of at the end."
+        }
+      ],
+      "id": "s003"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "valeria.torres@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "fecha": "2026-12-02 13:15",
+      "items": [
+        {
+          "competencia": "Leadership",
+          "calificacion": 4,
+          "bien": "Ran the training feedback interviews and turned them into clear insights for leadership.",
+          "mejorar": "Practice presenting the recommendations herself in the leadership meeting."
+        },
+        {
+          "competencia": "Passion for Client Service",
+          "calificacion": 5,
+          "bien": "Treats internal teams as clients: fast, kind and thorough.",
+          "mejorar": ""
+        },
+        {
+          "competencia": "Business Acumen",
+          "calificacion": 4,
+          "bien": "Framed the training redesign in terms of cost and time saved, which made it easy to approve.",
+          "mejorar": "Bring numbers from more than one source when building the case."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s004"
+    },
+    {
+      "tipo": "recognition",
+      "de": "mateo.garcia@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "fecha": "2026-10-21 09:30",
+      "competencia": "NPNA Development",
+      "texto": "Thank you for the Block 7 infographics. My team finally has a clear picture of what we do.",
+      "solicitud_id": null,
+      "id": "s005"
+    },
+    {
+      "tipo": "recognition",
+      "de": "camila.lopez@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "fecha": "2026-11-19 17:10",
+      "competencia": "Passion for Client Service",
+      "texto": "You helped me prepare the HR legal demo in record time and stayed late to make it look great.",
+      "solicitud_id": null,
+      "id": "s006"
+    },
+    {
+      "tipo": "recognition",
+      "de": "andres.navarro@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "fecha": "2026-12-05 12:00",
+      "competencia": "Technical Capabilities",
+      "texto": "Setting up the private GitHub repo and Google sign-in for the quiz was super clean.",
+      "solicitud_id": null,
+      "id": "s007"
+    },
+    {
+      "tipo": "quarterly",
+      "de": "valeria.torres@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "fecha": "2026-10-03 15:00",
+      "trimestre": "Q3 2026",
+      "respuestas": {
+        "entrega": "Delivered the Block 2 and Block 5 onboarding decks, the dress code visuals and the Texas prospecting segment, all on time and with very few corrections.",
+        "impacto": "New hires now go through a clearer onboarding. HR and the Transformation team used her materials directly.",
+        "progreso_comp": "Technical Capabilities",
+        "progreso": "Moved from editing slides to building tools (the quiz app). Clear jump in autonomy.",
+        "foco_comp": "Business Acumen",
+        "foco": "Link her work to business results: time saved, client impact, cost.",
+        "carrera": "Goal was to own a project end to end; achieved with the onboarding revamp. Next goal: present a project to leadership herself."
+      },
+      "solicitud_id": null,
+      "id": "s008"
+    },
+    {
+      "tipo": "recognition",
+      "de": "arlen.martinez@npna.com",
+      "para": "mateo.garcia@npna.com",
+      "fecha": "2026-11-28 10:10",
+      "competencia": "Agility",
+      "texto": "You adapted the Transformation content in one day when the scope changed. Thank you!",
+      "solicitud_id": null,
+      "id": "s009"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "arlen.martinez@npna.com",
+      "para": "camila.lopez@npna.com",
+      "fecha": "2026-12-01 18:20",
+      "items": [
+        {
+          "competencia": "Passion for Client Service",
+          "calificacion": 4,
+          "bien": "Very patient answering new hires' questions during onboarding week.",
+          "mejorar": "Share the FAQ document so others can answer too."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s010"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "andres.navarro@npna.com",
+      "para": "valeria.torres@npna.com",
+      "fecha": "2026-09-27 10:30",
+      "items": [
+        {
+          "competencia": "Business Acumen",
+          "calificacion": 4,
+          "bien": "Clear communication with the client and the team.",
+          "mejorar": "Be more concise in client presentations."
+        },
+        {
+          "competencia": "Agility",
+          "calificacion": 3,
+          "bien": "Clear communication with the client and the team.",
+          "mejorar": "Plan the week ahead to avoid last-minute rushes."
+        },
+        {
+          "competencia": "Passion for Client Service",
+          "calificacion": 4,
+          "bien": "Clear communication with the client and the team.",
+          "mejorar": "Be more concise in client presentations."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s011"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "andres.navarro@npna.com",
+      "para": "valeria.torres@npna.com",
+      "fecha": "2026-09-27 10:15",
+      "items": [
+        {
+          "competencia": "Technical Capabilities",
+          "calificacion": 5,
+          "bien": "Clear communication with the client and the team.",
+          "mejorar": "Plan the week ahead to avoid last-minute rushes."
+        },
+        {
+          "competencia": "Agility",
+          "calificacion": 3,
+          "bien": "Delivered a solid analysis ahead of the deadline.",
+          "mejorar": "Share progress earlier so the team can help."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s012"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "sofia.ramirez@npna.com",
+      "para": "valeria.torres@npna.com",
+      "fecha": "2026-10-18 13:15",
+      "items": [
+        {
+          "competencia": "Leadership",
+          "calificacion": 3,
+          "bien": "Delivered a solid analysis ahead of the deadline.",
+          "mejorar": "Document decisions so they are easy to find later."
+        },
+        {
+          "competencia": "Agility",
+          "calificacion": 3,
+          "bien": "Clear communication with the client and the team.",
+          "mejorar": "Share progress earlier so the team can help."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s013"
+    },
+    {
+      "tipo": "recognition",
+      "de": "andres.navarro@npna.com",
+      "para": "valeria.torres@npna.com",
+      "fecha": "2026-11-07 12:00",
+      "competencia": "Agility",
+      "texto": "Brought a fresh idea that the client adopted.",
+      "solicitud_id": null,
+      "id": "s014"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "diego.herrera@npna.com",
+      "para": "sofia.ramirez@npna.com",
+      "fecha": "2026-11-10 11:15",
+      "items": [
+        {
+          "competencia": "Agility",
+          "calificacion": 3,
+          "bien": "Supported teammates when the workload peaked.",
+          "mejorar": "Plan the week ahead to avoid last-minute rushes."
+        },
+        {
+          "competencia": "Technical Capabilities",
+          "calificacion": 4,
+          "bien": "Brought a fresh idea that the client adopted.",
+          "mejorar": "Document decisions so they are easy to find later."
+        },
+        {
+          "competencia": "NPNA Development",
+          "calificacion": 4,
+          "bien": "Clear communication with the client and the team.",
+          "mejorar": "Share progress earlier so the team can help."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s015"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "valeria.torres@npna.com",
+      "para": "sofia.ramirez@npna.com",
+      "fecha": "2026-12-07 10:30",
+      "items": [
+        {
+          "competencia": "Business Acumen",
+          "calificacion": 4,
+          "bien": "Supported teammates when the workload peaked.",
+          "mejorar": "Plan the week ahead to avoid last-minute rushes."
+        },
+        {
+          "competencia": "Leadership",
+          "calificacion": 4,
+          "bien": "Brought a fresh idea that the client adopted.",
+          "mejorar": "Share progress earlier so the team can help."
+        },
+        {
+          "competencia": "NPNA Development",
+          "calificacion": 2,
+          "bien": "Clear communication with the client and the team.",
+          "mejorar": "Document decisions so they are easy to find later."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s016"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "andres.navarro@npna.com",
+      "para": "sofia.ramirez@npna.com",
+      "fecha": "2026-11-21 16:30",
+      "items": [
+        {
+          "competencia": "NPNA Development",
+          "calificacion": 5,
+          "bien": "Brought a fresh idea that the client adopted.",
+          "mejorar": "Document decisions so they are easy to find later."
+        },
+        {
+          "competencia": "Passion for Client Service",
+          "calificacion": 3,
+          "bien": "Brought a fresh idea that the client adopted.",
+          "mejorar": "Document decisions so they are easy to find later."
+        },
+        {
+          "competencia": "Technical Capabilities",
+          "calificacion": 3,
+          "bien": "Clear communication with the client and the team.",
+          "mejorar": "Plan the week ahead to avoid last-minute rushes."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s017"
+    },
+    {
+      "tipo": "recognition",
+      "de": "valeria.torres@npna.com",
+      "para": "sofia.ramirez@npna.com",
+      "fecha": "2026-11-07 12:00",
+      "competencia": "Agility",
+      "texto": "Delivered a solid analysis ahead of the deadline.",
+      "solicitud_id": null,
+      "id": "s018"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "sofia.ramirez@npna.com",
+      "para": "diego.herrera@npna.com",
+      "fecha": "2026-12-02 16:45",
+      "items": [
+        {
+          "competencia": "Agility",
+          "calificacion": 4,
+          "bien": "Supported teammates when the workload peaked.",
+          "mejorar": "Be more concise in client presentations."
+        },
+        {
+          "competencia": "NPNA Development",
+          "calificacion": 2,
+          "bien": "Brought a fresh idea that the client adopted.",
+          "mejorar": "Document decisions so they are easy to find later."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s019"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "sofia.ramirez@npna.com",
+      "para": "diego.herrera@npna.com",
+      "fecha": "2026-10-03 11:15",
+      "items": [
+        {
+          "competencia": "Leadership",
+          "calificacion": 5,
+          "bien": "Delivered a solid analysis ahead of the deadline.",
+          "mejorar": "Share progress earlier so the team can help."
+        },
+        {
+          "competencia": "Agility",
+          "calificacion": 4,
+          "bien": "Delivered a solid analysis ahead of the deadline.",
+          "mejorar": "Document decisions so they are easy to find later."
+        },
+        {
+          "competencia": "Business Acumen",
+          "calificacion": 4,
+          "bien": "Clear communication with the client and the team.",
+          "mejorar": "Be more concise in client presentations."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s020"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "andres.navarro@npna.com",
+      "para": "diego.herrera@npna.com",
+      "fecha": "2026-10-23 09:45",
+      "items": [
+        {
+          "competencia": "Technical Capabilities",
+          "calificacion": 2,
+          "bien": "Brought a fresh idea that the client adopted.",
+          "mejorar": "Plan the week ahead to avoid last-minute rushes."
+        },
+        {
+          "competencia": "Leadership",
+          "calificacion": 4,
+          "bien": "Brought a fresh idea that the client adopted.",
+          "mejorar": "Share progress earlier so the team can help."
+        },
+        {
+          "competencia": "NPNA Development",
+          "calificacion": 4,
+          "bien": "Brought a fresh idea that the client adopted.",
+          "mejorar": "Share progress earlier so the team can help."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s021"
+    },
+    {
+      "tipo": "recognition",
+      "de": "sofia.ramirez@npna.com",
+      "para": "diego.herrera@npna.com",
+      "fecha": "2026-11-03 12:00",
+      "competencia": "Leadership",
+      "texto": "Brought a fresh idea that the client adopted.",
+      "solicitud_id": null,
+      "id": "s022"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "valeria.torres@npna.com",
+      "para": "mateo.garcia@npna.com",
+      "fecha": "2026-09-04 11:00",
+      "items": [
+        {
+          "competencia": "Passion for Client Service",
+          "calificacion": 4,
+          "bien": "Clear communication with the client and the team.",
+          "mejorar": "Share progress earlier so the team can help."
+        },
+        {
+          "competencia": "Leadership",
+          "calificacion": 2,
+          "bien": "Delivered a solid analysis ahead of the deadline.",
+          "mejorar": "Plan the week ahead to avoid last-minute rushes."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s023"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "diego.herrera@npna.com",
+      "para": "mateo.garcia@npna.com",
+      "fecha": "2026-11-20 16:00",
+      "items": [
+        {
+          "competencia": "NPNA Development",
+          "calificacion": 3,
+          "bien": "Brought a fresh idea that the client adopted.",
+          "mejorar": "Plan the week ahead to avoid last-minute rushes."
+        },
+        {
+          "competencia": "Leadership",
+          "calificacion": 4,
+          "bien": "Brought a fresh idea that the client adopted.",
+          "mejorar": "Document decisions so they are easy to find later."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s024"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "diego.herrera@npna.com",
+      "para": "mateo.garcia@npna.com",
+      "fecha": "2026-11-24 16:15",
+      "items": [
+        {
+          "competencia": "Business Acumen",
+          "calificacion": 4,
+          "bien": "Clear communication with the client and the team.",
+          "mejorar": "Be more concise in client presentations."
+        },
+        {
+          "competencia": "Passion for Client Service",
+          "calificacion": 4,
+          "bien": "Supported teammates when the workload peaked.",
+          "mejorar": "Be more concise in client presentations."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s025"
+    },
+    {
+      "tipo": "recognition",
+      "de": "arlen.martinez@npna.com",
+      "para": "mateo.garcia@npna.com",
+      "fecha": "2026-11-18 12:00",
+      "competencia": "Leadership",
+      "texto": "Supported teammates when the workload peaked.",
+      "solicitud_id": null,
+      "id": "s026"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "diego.herrera@npna.com",
+      "para": "camila.lopez@npna.com",
+      "fecha": "2026-11-06 12:30",
+      "items": [
+        {
+          "competencia": "NPNA Development",
+          "calificacion": 5,
+          "bien": "Delivered a solid analysis ahead of the deadline.",
+          "mejorar": "Be more concise in client presentations."
+        },
+        {
+          "competencia": "Leadership",
+          "calificacion": 2,
+          "bien": "Delivered a solid analysis ahead of the deadline.",
+          "mejorar": "Plan the week ahead to avoid last-minute rushes."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s027"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "arlen.martinez@npna.com",
+      "para": "camila.lopez@npna.com",
+      "fecha": "2026-12-06 09:00",
+      "items": [
+        {
+          "competencia": "Business Acumen",
+          "calificacion": 2,
+          "bien": "Supported teammates when the workload peaked.",
+          "mejorar": "Plan the week ahead to avoid last-minute rushes."
+        },
+        {
+          "competencia": "Technical Capabilities",
+          "calificacion": 4,
+          "bien": "Delivered a solid analysis ahead of the deadline.",
+          "mejorar": "Document decisions so they are easy to find later."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s028"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "valeria.torres@npna.com",
+      "para": "camila.lopez@npna.com",
+      "fecha": "2026-09-08 12:45",
+      "items": [
+        {
+          "competencia": "NPNA Development",
+          "calificacion": 3,
+          "bien": "Supported teammates when the workload peaked.",
+          "mejorar": "Be more concise in client presentations."
+        },
+        {
+          "competencia": "Leadership",
+          "calificacion": 4,
+          "bien": "Clear communication with the client and the team.",
+          "mejorar": "Plan the week ahead to avoid last-minute rushes."
+        },
+        {
+          "competencia": "Technical Capabilities",
+          "calificacion": 5,
+          "bien": "Supported teammates when the workload peaked.",
+          "mejorar": "Share progress earlier so the team can help."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s029"
+    },
+    {
+      "tipo": "recognition",
+      "de": "arlen.martinez@npna.com",
+      "para": "camila.lopez@npna.com",
+      "fecha": "2026-11-04 12:00",
+      "competencia": "Agility",
+      "texto": "Delivered a solid analysis ahead of the deadline.",
+      "solicitud_id": null,
+      "id": "s030"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "arlen.martinez@npna.com",
+      "para": "andres.navarro@npna.com",
+      "fecha": "2026-09-26 15:45",
+      "items": [
+        {
+          "competencia": "Business Acumen",
+          "calificacion": 4,
+          "bien": "Clear communication with the client and the team.",
+          "mejorar": "Be more concise in client presentations."
+        },
+        {
+          "competencia": "Agility",
+          "calificacion": 3,
+          "bien": "Delivered a solid analysis ahead of the deadline.",
+          "mejorar": "Share progress earlier so the team can help."
+        },
+        {
+          "competencia": "Leadership",
+          "calificacion": 3,
+          "bien": "Brought a fresh idea that the client adopted.",
+          "mejorar": "Be more concise in client presentations."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s031"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "valeria.torres@npna.com",
+      "para": "andres.navarro@npna.com",
+      "fecha": "2026-10-01 10:15",
+      "items": [
+        {
+          "competencia": "NPNA Development",
+          "calificacion": 4,
+          "bien": "Delivered a solid analysis ahead of the deadline.",
+          "mejorar": "Be more concise in client presentations."
+        },
+        {
+          "competencia": "Leadership",
+          "calificacion": 3,
+          "bien": "Supported teammates when the workload peaked.",
+          "mejorar": "Be more concise in client presentations."
+        },
+        {
+          "competencia": "Business Acumen",
+          "calificacion": 4,
+          "bien": "Delivered a solid analysis ahead of the deadline.",
+          "mejorar": "Document decisions so they are easy to find later."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s032"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "diego.herrera@npna.com",
+      "para": "andres.navarro@npna.com",
+      "fecha": "2026-09-24 16:45",
+      "items": [
+        {
+          "competencia": "Technical Capabilities",
+          "calificacion": 2,
+          "bien": "Delivered a solid analysis ahead of the deadline.",
+          "mejorar": "Be more concise in client presentations."
+        },
+        {
+          "competencia": "Agility",
+          "calificacion": 4,
+          "bien": "Clear communication with the client and the team.",
+          "mejorar": "Plan the week ahead to avoid last-minute rushes."
+        },
+        {
+          "competencia": "Business Acumen",
+          "calificacion": 2,
+          "bien": "Delivered a solid analysis ahead of the deadline.",
+          "mejorar": "Share progress earlier so the team can help."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "s033"
+    },
+    {
+      "tipo": "recognition",
+      "de": "sofia.ramirez@npna.com",
+      "para": "andres.navarro@npna.com",
+      "fecha": "2026-11-06 12:00",
+      "competencia": "Leadership",
+      "texto": "Brought a fresh idea that the client adopted.",
+      "solicitud_id": null,
+      "id": "s034"
+    }
+  ],
+  "solicitudes": [
+    {
+      "id": "r001",
+      "de": "arlen.martinez@npna.com",
+      "para": "sofia.ramirez@npna.com",
+      "tipo": "anecdote",
+      "trimestre": null,
+      "mensaje": "Would love your view on the quiz app and the AI upskilling work.",
+      "fecha": "2026-11-10 09:00",
+      "estado": "completada",
+      "feedback_id": "s003"
+    },
+    {
+      "id": "r002",
+      "de": "arlen.martinez@npna.com",
+      "para": "diego.herrera@npna.com",
+      "tipo": "anecdote",
+      "trimestre": null,
+      "mensaje": "Any feedback on the T-MEC pitch slides?",
+      "fecha": "2026-12-03 11:00",
+      "estado": "pendiente",
+      "feedback_id": null
+    },
+    {
+      "id": "r003",
+      "de": "valeria.torres@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "tipo": "quarterly",
+      "trimestre": "Q4 2026",
+      "mensaje": "Please complete your self check-in before our 1:1.",
+      "fecha": "2026-12-07 10:00",
+      "estado": "pendiente",
+      "feedback_id": null
+    },
+    {
+      "id": "r004",
+      "de": "mateo.garcia@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "tipo": "anecdote",
+      "trimestre": null,
+      "mensaje": "Could you share feedback on how I handled the Transformation deck?",
+      "fecha": "2026-12-08 16:30",
+      "estado": "pendiente",
+      "feedback_id": null
+    },
+    {
+      "id": "r005",
+      "de": "sofia.ramirez@npna.com",
+      "para": "valeria.torres@npna.com",
+      "tipo": "anecdote",
+      "trimestre": null,
+      "mensaje": "",
+      "fecha": "2026-12-04 10:00",
+      "estado": "pendiente",
+      "feedback_id": null
+    }
+  ]
+}

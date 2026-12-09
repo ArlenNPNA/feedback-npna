@@ -1,0 +1,61 @@
+{
+  "_nota": "Edita aquí las competencias, la escala, los tipos de feedback y el directorio de prueba. Todo el contenido de este demo es ficticio.",
+
+  "dominio_permitido": "npna.com",
+
+  "competencias": [
+    {"nombre": "Passion for Client Service", "descripcion": "Puts the client at the center, anticipates their needs and delivers with care and quality."},
+    {"nombre": "Business Acumen", "descripcion": "Understands how the client's business and NPNA's business work, and decides with that in mind."},
+    {"nombre": "Leadership", "descripcion": "Serves, develops and empowers others, guiding with a clear vision and empathy."},
+    {"nombre": "Agility", "descripcion": "Adapts quickly to change, learns fast and finds solutions under uncertainty."},
+    {"nombre": "Technical Capabilities", "descripcion": "Masters the tools a project requires and the knowledge to be an advisor of value to the client."},
+    {"nombre": "NPNA Development", "descripcion": "Helps NPNA grow: internal initiatives, knowledge sharing and culture."}
+  ],
+
+  "escala": {
+    "1": "Well below expectations",
+    "2": "Below expectations",
+    "3": "Meets expectations",
+    "4": "Above expectations",
+    "5": "Well above expectations"
+  },
+
+  "tipos": {
+    "recognition": {
+      "nombre": "Recognition",
+      "titulo": "Recognize a moment",
+      "corto": "Quick and anytime. Pick one competency and tell them why.",
+      "cuando": "A thank-you for something specific that just happened."
+    },
+    "anecdote": {
+      "nombre": "Anecdote",
+      "titulo": "Share an anecdote",
+      "corto": "Pick the competencies you want to cover and rate each one from 1 to 5.",
+      "cuando": "A specific situation, with what went well and what to improve."
+    },
+    "quarterly": {
+      "nombre": "Quarterly",
+      "titulo": "Quarterly check-in",
+      "corto": "Same 5 questions every quarter. Reference specific examples.",
+      "cuando": "The end-of-quarter review of delivery, impact and growth."
+    }
+  },
+
+  "preguntas_quarterly": [
+    {"clave": "entrega", "titulo": "Delivery & quality", "ayuda": "What did this person deliver this quarter, and how would you describe its quality and timeliness? Share specific examples."},
+    {"clave": "impacto", "titulo": "Client & team impact", "ayuda": "What impact did this person have on clients and the team? Reference specific projects, results or feedback."},
+    {"clave": "progreso", "titulo": "Most progress", "ayuda": "Which competency showed the most progress this quarter, and what evidence supports it?", "con_competencia": true},
+    {"clave": "foco", "titulo": "Focus for next quarter", "ayuda": "Which competency needs the most focus next quarter, and what should change?", "con_competencia": true},
+    {"clave": "carrera", "titulo": "Career path", "ayuda": "What progress was made on the individual career path goals, and what is the next goal?"}
+  ],
+
+  "empleados": [
+    {"correo": "arlen.martinez@npna.com", "nombre": "Arlen Martínez", "puesto": "Marketing & Chief of Staff Intern"},
+    {"correo": "valeria.torres@npna.com", "nombre": "Valeria Torres", "puesto": "Manager, Marketing"},
+    {"correo": "sofia.ramirez@npna.com", "nombre": "Sofía Ramírez", "puesto": "Consultant, Strategy"},
+    {"correo": "diego.herrera@npna.com", "nombre": "Diego Herrera", "puesto": "Senior Consultant, Expansion"},
+    {"correo": "mateo.garcia@npna.com", "nombre": "Mateo García", "puesto": "Analyst, Transformation"},
+    {"correo": "camila.lopez@npna.com", "nombre": "Camila López", "puesto": "HR Specialist"},
+    {"correo": "andres.navarro@npna.com", "nombre": "Andrés Navarro", "puesto": "IT Lead"}
+  ]
+}

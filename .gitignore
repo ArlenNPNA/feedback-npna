@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+.DS_Store
+.streamlit/secrets.toml
+datos/feedback.json
+datos/*.tmp

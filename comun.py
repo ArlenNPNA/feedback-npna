@@ -1,0 +1,415 @@
+"""
+comun.py — Piezas que comparten todas las páginas de la app de feedback
+=======================================================================
+
+- Lee config.json (competencias, escala, tipos de feedback, directorio).
+- Estilo extra para esta app (encima de estilo_npna.py): fondo gris, tarjetas
+  blancas, píldoras de competencias y barra de navegación superior.
+- Funciones de ayuda: usuario en sesión, nombres, fechas, trimestres y las
+  barritas de resultados.
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from html import escape
+from pathlib import Path
+
+import streamlit as st
+
+import almacen
+import estilo_npna as npna
+
+RAIZ = Path(__file__).parent
+CONFIG = json.loads((RAIZ / "config.json").read_text(encoding="utf-8"))
+
+COMPETENCIAS: list[str] = [c["nombre"] for c in CONFIG["competencias"]]
+DESCRIPCION: dict[str, str] = {c["nombre"]: c["descripcion"] for c in CONFIG["competencias"]}
+ESCALA: dict[int, str] = {int(k): v for k, v in CONFIG["escala"].items()}
+TIPOS: dict[str, dict] = CONFIG["tipos"]
+PREGUNTAS_Q: list[dict] = CONFIG["preguntas_quarterly"]
+EMPLEADOS: dict[str, dict] = {e["correo"]: e for e in CONFIG["empleados"]}
+DOMINIO = CONFIG.get("dominio_permitido", "").lower().lstrip("@")
+
+P = npna.PALETA
+GRAD_FRANJAS = "linear-gradient(90deg, #ED1C24 0%, #F58120 33%, #FFCB05 66%, #FFCB05 100%)"
+AZUL_SUAVE = "#E6ECF5"     # fondo de las píldoras de navegación y encabezados de tarjeta
+VERDE_TXT = "#1E6B3A"      # "What is this person doing well?"
+CAFE_TXT = "#9A4A1C"       # "What are this person's areas for improvement?"
+
+PAGINAS = {
+    "inicio": "paginas/inicio.py",
+    "dar": "paginas/dar_feedback.py",
+    "pedir": "paginas/pedir_feedback.py",
+    "resultados": "paginas/mis_resultados.py",
+}
+
+
+# ---------------------------------------------------------------------------
+# Estilo de esta app (se suma al de estilo_npna.py)
+# ---------------------------------------------------------------------------
+CSS_APP = f"""
+.stApp {{ background: #F3F5F9; }}
+header[data-testid="stHeader"] {{ display: none; }}
+/* Layout de página web: el contenedor ocupa todo el ancho y cada sección se centra a 1140px.
+   La barra superior, el hero y el pie van de lado a lado. */
+.block-container {{ max-width: 100% !important; padding: 0 !important; }}
+.block-container > [data-testid="stVerticalBlock"] {{ gap: 1.1rem; }}
+/* Los bloques que solo cargan estilos no deben ocupar espacio */
+.block-container [data-testid="stElementContainer"]:has(> [data-testid="stMarkdown"] style) {{ display:none; }}
+[data-testid="stMain"] {{ min-height: 100vh; }}
+.st-key-tarjeta_acceso [data-testid="stForm"] {{ box-shadow:none; padding:0; }}
+.block-container > [data-testid="stVerticalBlock"] > * {{ width: calc(100% - 48px); max-width: 1140px;
+    margin-left: auto; margin-right: auto; }}
+.block-container > [data-testid="stVerticalBlock"] > *:has(.st-key-barra),
+.block-container > [data-testid="stVerticalBlock"] > *:has(.st-key-hero),
+.block-container > [data-testid="stVerticalBlock"] > *:has(.fb-pie) {{ width: 100%; max-width: none; }}
+.block-container > [data-testid="stVerticalBlock"] > *:has(.st-key-barra) {{ position: sticky; top: 0; z-index: 999; }}
+.block-container > [data-testid="stVerticalBlock"] > *:has(.st-key-hero) {{ margin-top: -1.1rem; }}
+.block-container > [data-testid="stVerticalBlock"] > *:has(.fb-pie) {{ margin-top: 2.5rem; }}
+
+/* Tarjetas blancas: cualquier contenedor con key que empiece con "tarjeta" */
+[class*="st-key-tarjeta"] {{ background:{P['blanco']}; border:1px solid #DFE4EC; border-radius:14px;
+    padding: 24px 28px; }}
+
+/* Barra superior: blanca de lado a lado, como el header de una página web */
+.st-key-barra {{ background:{P['blanco']}; border-bottom:1px solid #DFE4EC; box-shadow: 0 1px 6px rgba(20,33,74,.05);
+    padding: 12px max(24px, calc((100% - 1140px) / 2)); min-height: 70px; justify-content: center; }}
+/* Avatar con iniciales (menú de usuario) */
+.st-key-avatar button {{ width:44px; height:44px; min-height:44px; padding:0 !important; border-radius:50% !important;
+    background:{P['marino']} !important; border:none !important; }}
+.st-key-avatar button p {{ color:{P['blanco']} !important; font-weight:700; font-size:14px; }}
+.st-key-avatar button svg, .st-key-avatar [data-testid="stIconMaterial"] {{ display:none; }}
+
+/* Hero del inicio: banda blanca a lo ancho */
+.st-key-hero {{ background:{P['blanco']}; border-bottom:1px solid #DFE4EC;
+    padding: 46px max(24px, calc((100% - 1140px) / 2)) 42px; }}
+.fb-hero-eyebrow {{ font-size:14px !important; font-weight:700; letter-spacing:1.2px; text-transform:uppercase;
+    color:{P['naranja']}; margin:0 0 8px; }}
+.fb-hero-t {{ font-size:44px !important; line-height:1.08; font-weight:700; color:{P['marino']}; margin:0 0 12px;
+    letter-spacing:-.5px; }}
+.fb-hero-p {{ font-size:18px !important; color:{P['gris_texto']}; margin:0 0 6px; max-width:560px; }}
+.fb-franjas {{ height:4px; width:120px; border-radius:2px; background:{GRAD_FRANJAS}; margin: 4px 0 18px; }}
+
+/* Aviso tipo banner (en lugar de las cajas punteadas del quiz) */
+.fb-aviso {{ display:flex; gap:10px; align-items:flex-start; background:#EAF1FA; border:1px solid #CFDDF0;
+    border-radius:10px; padding:12px 16px; font-size:15px; color:{P['marino']}; }}
+.fb-aviso .i {{ font-weight:700; }}
+
+/* Pie de página web */
+.fb-pie {{ background:{P['marino']}; color:#C9D0E0; position:relative; }}
+.fb-pie::before {{ content:""; position:absolute; left:0; right:0; top:0; height:4px; background:{GRAD_FRANJAS}; }}
+.fb-pie .in {{ max-width:1140px; margin:0 auto; padding: 34px 24px 26px; display:flex; justify-content:space-between;
+    align-items:flex-start; gap:24px; flex-wrap:wrap; }}
+.fb-pie .col p {{ margin:0 0 6px; font-size:14px !important; color:#C9D0E0; }}
+.fb-pie .col b {{ color:{P['blanco']}; display:block; margin-bottom:8px; font-size:14px; }}
+.fb-pie .legal {{ max-width:1140px; margin:0 auto; padding: 14px 24px 18px; border-top:1px solid rgba(255,255,255,.12);
+    font-size:12px; color:#9AA3B8; }}
+.fb-marca {{ display:flex; align-items:center; gap:12px; }}
+.fb-marca .sep {{ width:1px; height:26px; background:{P['gris_linea']}; }}
+.fb-marca .t {{ font-size:19px; font-weight:700; color:{P['marino']}; }}
+
+/* Ligas de navegación como píldoras azul claro (la página actual va en azul marino) */
+[class*="st-key-nav_"] [data-testid="stPageLink"] a {{ background:{AZUL_SUAVE}; border-radius:999px;
+    padding: 6px 16px; justify-content:center; }}
+[class*="st-key-nav_"] [data-testid="stPageLink"] a:hover {{ background:#D5DEEC; }}
+[class*="st-key-nav_"] [data-testid="stPageLink"] a p {{ color:{P['marino']} !important; font-size:15px;
+    text-decoration:none; white-space:nowrap; }}
+[class*="st-key-nav_on_"] [data-testid="stPageLink"] a,
+[class*="st-key-nav_on_"] [data-testid="stPageLink"] a:hover {{ background:{P['marino']}; }}
+[class*="st-key-nav_on_"] [data-testid="stPageLink"] a p {{ color:{P['blanco']} !important; }}
+[data-testid="stPageLink"] a {{ text-decoration:none !important; }}
+
+/* Etiqueta pequeña de sección: "1 · RECOGNITION" */
+.fb-etiqueta {{ font-size:13px; font-weight:700; letter-spacing:1.2px; color:{P['azul']};
+    text-transform:uppercase; margin-bottom:2px; }}
+.fb-titulo {{ font-size:26px !important; font-weight:700; color:{P['marino']}; margin:0; line-height:1.2; }}
+.fb-titulo.chico {{ font-size:21px !important; }}
+.fb-sub {{ font-size:15px !important; color:{P['gris_texto']}; margin:4px 0 6px; }}
+.fb-h1 {{ font-size:34px !important; font-weight:700; color:{P['marino']}; margin:0; line-height:1.15; }}
+
+/* Píldoras de competencias (st.pills) y selector de tipo (st.segmented_control) */
+button[data-variant="pills"], button[data-variant="segmented_control"] {{
+    padding: 8px 20px !important; min-height:42px; background:{P['blanco']} !important;
+    border:1px solid #C9D1DD !important; }}
+button[data-variant="pills"] {{ border-radius:999px !important; }}
+button[data-variant="pills"] p, button[data-variant="segmented_control"] p {{ color:{P['marino']} !important;
+    font-size:15px !important; }}
+button[data-variant="pills"]:hover, button[data-variant="segmented_control"]:hover {{ background:{AZUL_SUAVE} !important; }}
+button[data-variant="pills"][data-selected="true"], button[data-variant="pills"][aria-pressed="true"],
+button[data-variant="segmented_control"][data-selected="true"],
+button[data-variant="segmented_control"][aria-pressed="true"],
+button[data-variant="segmented_control"][aria-checked="true"] {{
+    background:{P['marino']} !important; border-color:{P['marino']} !important; }}
+button[data-variant][data-selected="true"] p, button[data-variant][aria-pressed="true"] p,
+button[data-variant][aria-checked="true"] p {{ color:{P['blanco']} !important; }}
+
+/* Etiquetas de los campos en negritas */
+[data-testid="stWidgetLabel"] p {{ font-weight:700; font-size:15px; color:{P['marino']}; }}
+
+/* Tarjeta de cada competencia (anécdota): encabezado azul claro + cuerpo blanco */
+[class*="st-key-comp_"] {{ border:1px solid #DFE4EC; border-radius:12px; overflow:hidden; gap:0 !important;
+    background:{P['blanco']}; margin-top:6px; }}
+[class*="st-key-compcab_"] {{ background:#EDF1F8; padding: 16px 22px; }}
+[class*="st-key-compcuerpo_"] {{ padding: 14px 22px 18px; }}
+.fb-comp-t {{ font-size:18px !important; font-weight:700; color:{P['marino']}; margin:0; }}
+.fb-comp-d {{ font-size:14px !important; color:{P['gris_texto']}; margin:3px 0 0; }}
+[class*="st-key-bien_"] [data-testid="stWidgetLabel"] p {{ color:{VERDE_TXT} !important; }}
+[class*="st-key-mejorar_"] [data-testid="stWidgetLabel"] p {{ color:{CAFE_TXT} !important; }}
+
+/* Preguntas del quarterly */
+.fb-preg {{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:16px; margin: 14px 0 6px; }}
+.fb-preg .n {{ flex:0 0 28px; height:28px; border-radius:50%; background:{AZUL_SUAVE}; color:{P['marino']};
+    display:flex; align-items:center; justify-content:center; font-size:14px; }}
+
+/* Tarjetas de tipo de feedback en el inicio */
+.fb-tipo-n {{ width:38px; height:38px; border-radius:50%; background:{AZUL_SUAVE}; color:{P['marino']};
+    display:flex; align-items:center; justify-content:center; font-weight:700; margin-bottom:10px; }}
+.fb-tipo-t {{ font-size:20px !important; font-weight:700; margin:0 0 4px; }}
+.fb-tipo-d {{ font-size:15px !important; color:{P['gris_texto']}; margin:0 0 6px; min-height:44px; }}
+.fb-tipo-c {{ font-size:13px !important; color:{P['gris_texto']}; font-style:italic; margin:0 0 4px; min-height:36px; }}
+
+/* Filas de listas (solicitudes, feedback recibido) */
+.fb-fila {{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0;
+    border-top:1px solid #E8ECF2; }}
+.fb-fila:first-child {{ border-top:none; }}
+.fb-fila .q {{ font-weight:700; }}
+.fb-fila .m {{ font-size:13px; color:{P['gris_texto']}; }}
+.fb-chip {{ display:inline-block; font-size:12px; padding:2px 10px; border-radius:999px; background:{AZUL_SUAVE};
+    color:{P['marino']}; white-space:nowrap; }}
+.fb-chip.ok {{ background:#E3F1E7; color:{VERDE_TXT}; }}
+.fb-chip.pend {{ background:#FDEBD9; color:{CAFE_TXT}; }}
+
+/* Barritas de resultados (promedio 1-5 por competencia) */
+.fb-barras {{ margin-top: 6px; }}
+.fb-barra {{ display:grid; grid-template-columns: 230px 1fr 58px; align-items:center; gap:16px; padding:9px 0; }}
+.fb-barra .n {{ font-weight:700; font-size:15px; line-height:1.2; }}
+.fb-barra .n span {{ display:block; font-weight:400; font-size:12px; color:{P['gris_texto']}; margin-top:2px; }}
+.fb-barra .pista {{ position:relative; height:14px; background:#E9EDF3; border-radius:999px; }}
+.fb-barra .relleno {{ position:absolute; left:0; top:0; bottom:0; border-radius:999px; background:{P['marino']}; }}
+.fb-barra .meta {{ position:absolute; top:-5px; bottom:-5px; width:2px; background:{P['naranja']}; }}
+.fb-barra .v {{ font-size:20px; font-weight:700; text-align:right; }}
+.fb-barra.vacia .v {{ font-size:14px; color:{P['gris_suave']}; font-weight:400; }}
+.fb-eje {{ display:grid; grid-template-columns: 230px 1fr 58px; gap:16px; font-size:12px; color:{P['gris_texto']}; }}
+.fb-eje .marcas {{ display:flex; justify-content:space-between; }}
+.fb-leyenda {{ font-size:13px; color:{P['gris_texto']}; margin-top:10px; }}
+.fb-leyenda i {{ display:inline-block; width:12px; height:3px; background:{P['naranja']}; vertical-align:middle;
+    margin-right:6px; }}
+
+/* Calificación en círculo (tabla por feedback) */
+.fb-cal {{ display:inline-flex; width:30px; height:30px; border-radius:50%; align-items:center; justify-content:center;
+    font-weight:700; font-size:14px; color:{P['blanco']}; }}
+.fb-tabla td, .fb-tabla th {{ text-align:center !important; vertical-align:middle !important; }}
+.fb-tabla td:first-child, .fb-tabla th:first-child {{ text-align:left !important; }}
+.fb-tabla th {{ white-space:normal !important; font-size:13px; line-height:1.25; }}
+.fb-tabla tr.prom td {{ background:#EDF1F8 !important; font-weight:700; }}
+
+/* Texto citado del feedback */
+.fb-cita {{ border-left:3px solid {P['gris_linea']}; padding:4px 0 4px 12px; margin:6px 0 10px; font-size:15px; }}
+.fb-cita.bien {{ border-left-color:{VERDE_TXT}; }}
+.fb-cita.mejorar {{ border-left-color:{CAFE_TXT}; }}
+.fb-cita b {{ display:block; font-size:12px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:2px; }}
+"""
+
+
+def aplicar_estilo() -> None:
+    npna.aplicar_estilo()
+    st.markdown(f"<style>{CSS_APP}</style>", unsafe_allow_html=True)
+
+
+def html(s: str) -> None:
+    """Muestra HTML (quita la sangría para que Markdown no lo tome como código)."""
+    npna._html(s)
+
+
+# ---------------------------------------------------------------------------
+# Personas y fechas
+# ---------------------------------------------------------------------------
+def usuario() -> dict:
+    return EMPLEADOS[st.session_state.correo]
+
+
+def nombre(correo: str) -> str:
+    return EMPLEADOS.get(correo, {}).get("nombre", correo)
+
+
+def primer_nombre(correo: str) -> str:
+    return nombre(correo).split()[0]
+
+
+def puesto(correo: str) -> str:
+    return EMPLEADOS.get(correo, {}).get("puesto", "")
+
+
+def etiqueta_persona(correo: str) -> str:
+    """'Sofía Ramírez · Consultant, Strategy' (para los selectores)."""
+    return f"{nombre(correo)} · {puesto(correo)}" if puesto(correo) else nombre(correo)
+
+
+def colegas(excepto: str) -> list[str]:
+    return [c for c in EMPLEADOS if c != excepto]
+
+
+def leer_fecha(texto: str) -> datetime:
+    return datetime.strptime(texto, "%Y-%m-%d %H:%M")
+
+
+def fecha_bonita(texto: str) -> str:
+    f = leer_fecha(texto)
+    return f"{f:%b} {f.day}, {f.year}"
+
+
+def trimestre_de(texto: str) -> str:
+    f = leer_fecha(texto)
+    return f"Q{(f.month - 1) // 3 + 1} {f.year}"
+
+
+def trimestres_disponibles() -> list[str]:
+    """Del trimestre siguiente hacia atrás, 6 trimestres (el actual queda preseleccionado)."""
+    hoy = datetime.now(almacen.ZONA)
+    q, a = (hoy.month - 1) // 3 + 1, hoy.year
+    q, a = (1, a + 1) if q == 4 else (q + 1, a)
+    lista = []
+    for _ in range(6):
+        lista.append(f"Q{q} {a}")
+        q, a = (4, a - 1) if q == 1 else (q - 1, a)
+    return lista
+
+
+def trimestre_actual() -> str:
+    return trimestres_disponibles()[1]
+
+
+def color_calif(valor: float) -> str:
+    """Verde si supera expectativas, azul marino si cumple, rojo teja si está por debajo."""
+    if valor >= 3.5:
+        return P["verde"]
+    if valor >= 2.5:
+        return P["marino"]
+    return P["rojo_teja"]
+
+
+def circulo_calif(valor: float | None) -> str:
+    if valor is None:
+        return f'<span style="color:{P["gris_suave"]}">–</span>'
+    texto = f"{valor:.1f}" if valor % 1 else f"{int(valor)}"
+    return f'<span class="fb-cal" style="background:{color_calif(valor)}">{texto}</span>'
+
+
+# ---------------------------------------------------------------------------
+# Barra superior (logo + navegación + usuario)
+# ---------------------------------------------------------------------------
+def barra_superior(actual: str) -> None:
+    with st.container(key="barra"):
+        izq, der = st.columns([1.1, 2.4], vertical_alignment="center")
+        with izq:
+            html(f'<div class="fb-marca">{npna.logo_npna(30)}<span class="sep"></span>'
+                 f'<span class="t">Feedback</span></div>')
+        with der:
+            pendientes = len(solicitudes_para(st.session_state.correo))
+            ligas = [("inicio", "Home"), ("dar", "Give feedback"),
+                     ("pedir", f"Requests ({pendientes})" if pendientes else "Requests"),
+                     ("resultados", "My results")]
+            cols = st.columns([0.8, 1.25, 1.15, 1.1, 0.4], vertical_alignment="center", gap="small")
+            for col, (clave, texto) in zip(cols, ligas):
+                with col, st.container(key=f"nav_{'on_' if clave == actual else ''}{clave}"):
+                    st.page_link(PAGINAS[clave], label=texto)
+            with cols[-1], st.container(key="avatar"):
+                iniciales = "".join(p[0] for p in nombre(st.session_state.correo).split()[:2]).upper()
+                with st.popover(iniciales):
+                    yo = st.session_state.correo
+                    st.markdown(f"**{nombre(yo)}**  \n{puesto(yo)}  \n:gray[{yo}]")
+                    if st.button("Sign out", icon=":material/logout:", width="stretch"):
+                        st.session_state.clear()
+                        st.rerun()
+                    st.divider()
+                    st.caption("Demo only: puts back the sample feedback.")
+                    if st.button("Reset demo data", type="secondary", width="stretch"):
+                        almacen.reiniciar_demo()
+                        st.rerun()
+
+
+def aviso(texto: str) -> None:
+    """Banner azul claro para avisos (ej. 'Estás respondiendo la solicitud de...')."""
+    html(f'<div class="fb-aviso"><span>{texto}</span></div>')
+
+
+def pie() -> None:
+    """Pie de página web: logo, descripción, ayuda y leyenda legal."""
+    html(f'''<div class="fb-pie"><div class="in">
+        <div class="col">{npna.logo_npna(30, color_texto=P['blanco'])}
+            <p style="margin-top:12px">Feedback platform · Draft for review</p></div>
+        <div class="col"><b>Feedback types</b><p>Recognition</p><p>Anecdote</p><p>Quarterly check-in</p></div>
+        <div class="col"><b>Need help?</b><p>Talk to your manager or the HR team.</p></div>
+        </div><div class="legal">© 2026 NPNA. All rights reserved. Private and Confidential.</div></div>''')
+
+
+def aviso_exito() -> None:
+    """Muestra el mensaje que dejó la acción anterior (ej. 'Recognition sent')."""
+    msg = st.session_state.pop("mensaje_ok", None)
+    if msg:
+        st.success(msg, icon=":material/check_circle:")
+
+
+def ir_a_dar_feedback(tipo: str, para: str | None = None, solicitud: dict | None = None) -> None:
+    """Abre 'Give feedback' con el tipo (y la persona) ya elegidos."""
+    st.session_state.fb_tipo = TIPOS[tipo]["nombre"]
+    if para:
+        st.session_state.fb_para = para
+    st.session_state.solicitud_activa = solicitud["id"] if solicitud else None
+    if solicitud and solicitud.get("trimestre"):
+        st.session_state.q_trimestre_pref = solicitud["trimestre"]
+    st.switch_page(PAGINAS["dar"])
+
+
+# ---------------------------------------------------------------------------
+# Consultas sobre los datos
+# ---------------------------------------------------------------------------
+def solicitudes_para(correo: str) -> list[dict]:
+    datos = almacen.cargar()
+    return [s for s in datos["solicitudes"] if s["para"] == correo and s["estado"] == "pendiente"]
+
+
+def recibido(correo: str, tipo: str | None = None) -> list[dict]:
+    datos = almacen.cargar()
+    lista = [f for f in datos["feedback"] if f["para"] == correo and (tipo is None or f["tipo"] == tipo)]
+    return sorted(lista, key=lambda f: f["fecha"], reverse=True)
+
+
+def promedios(anecdotas: list[dict]) -> dict[str, tuple[float | None, int]]:
+    """Promedio 1-5 por competencia con todas las calificaciones recibidas.
+    Devuelve {competencia: (promedio o None, número de calificaciones)}."""
+    calif: dict[str, list[int]] = {c: [] for c in COMPETENCIAS}
+    for f in anecdotas:
+        for it in f.get("items", []):
+            if it.get("calificacion"):
+                calif.setdefault(it["competencia"], []).append(it["calificacion"])
+    return {c: ((sum(v) / len(v)) if v else None, len(v)) for c, v in calif.items()}
+
+
+def promedio_general(anecdotas: list[dict]) -> float | None:
+    todas = [it["calificacion"] for f in anecdotas for it in f.get("items", []) if it.get("calificacion")]
+    return sum(todas) / len(todas) if todas else None
+
+
+def barras_promedio(prom: dict[str, tuple[float | None, int]]) -> None:
+    """Barritas horizontales: una por competencia, escala de 1 a 5,
+    con una línea naranja en 3 (= cumple con lo esperado para su rol)."""
+    filas = []
+    meta = (3 - 1) / 4 * 100
+    for comp, (valor, n) in prom.items():
+        if valor is None:
+            filas.append(f'<div class="fb-barra vacia"><div class="n">{escape(comp)}<span>No ratings yet</span></div>'
+                         f'<div class="pista"><div class="meta" style="left:{meta}%"></div></div><div class="v">–</div></div>')
+            continue
+        ancho = max(3, (valor - 1) / 4 * 100)
+        filas.append(
+            f'<div class="fb-barra"><div class="n">{escape(comp)}<span>{n} rating{"s" if n != 1 else ""}</span></div>'
+            f'<div class="pista"><div class="relleno" style="width:{ancho}%"></div>'
+            f'<div class="meta" style="left:{meta}%"></div></div>'
+            f'<div class="v" style="color:{color_calif(valor)}">{valor:.1f}</div></div>')
+    eje = "".join(f"<span>{i}</span>" for i in range(1, 6))
+    html(f'<div class="fb-barras">{"".join(filas)}'
+         f'<div class="fb-eje"><span></span><div class="marcas">{eje}</div><span></span></div></div>'
+         f'<div class="fb-leyenda"><i></i>3 = Meets expectations for their role. '
+         f'Scale: 1 {ESCALA[1]} · 5 {ESCALA[5]}.</div>')
