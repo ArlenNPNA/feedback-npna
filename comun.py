@@ -763,14 +763,19 @@ def ayuda_valores(key: str, intro: str = "") -> None:
                 st.markdown(f"**{v} · {ESCALA[v]}**  \n:gray[{ESCALA_DETALLE.get(v, '')}]")
 
 
-def titulo_con_ayuda(etiqueta: str, titulo: str, key: str, intro: str = "") -> None:
-    """Etiqueta + título de tarjeta con el ícono "?" de valores a la derecha."""
+def titulo_con_ayuda(etiqueta: str, titulo: str, key: str, intro: str = "", solo_texto: bool = False) -> None:
+    """Etiqueta + título de tarjeta con el ícono "?" a la derecha. Con solo_texto=True el "?" muestra
+    únicamente el texto de intro (sin las pestañas de competencias y escala)."""
     a, b = st.columns([12, 1], vertical_alignment="top")
     with a:
         eti = f'<div class="fb-etiqueta">{etiqueta}</div>' if etiqueta else ""
         html(f'{eti}<p class="fb-titulo chico">{titulo}</p>')
     with b:
-        ayuda_valores(key, intro)
+        if solo_texto:
+            with st.popover("", icon=":material/help:", type="tertiary", key=key):
+                st.markdown(intro)
+        else:
+            ayuda_valores(key, intro)
 
 
 # ---------------------------------------------------------------------------

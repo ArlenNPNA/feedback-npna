@@ -93,19 +93,12 @@ with tab_rec, st.container(key="tarjeta_rec"):
 with tab_q, st.container(key="tarjeta_quarters"):
     comun.titulo_con_ayuda(
         "All quarters", "Your progress, quarter by quarter", key="ayuda_quarters",
+        solo_texto=True,
         intro="**What is the quarterly check-in?**\n\n"
-              "It's the end-of-quarter review. Anecdotes and recognitions capture single moments; "
-              "the check-in looks at the whole quarter with the **same 5 questions every time**:\n\n"
-              "1. **Delivery & quality**: what was delivered, and how well and on time.\n"
-              "2. **Client & team impact**: the impact on clients and the team.\n"
-              "3. **Most progress**: the competency that improved the most, with evidence.\n"
-              "4. **Focus for next quarter**: the competency to focus on next.\n"
-              "5. **Career path**: progress on your career path goals and the next one.\n\n"
-              "Because the questions never change, you can compare one quarter with another and see "
-              "how you're growing.\n\n"
-              "**How it works:** your leader usually completes it about you. They can also ask you for "
-              "a **self check-in**; it shows up in Requests, and until you send it the quarter says "
-              "*Self check-in pending*.\n\n---")
+              "The end-of-quarter review: the same 5 questions every quarter, so you can compare "
+              "quarters and see how you're growing.\n\n"
+              "Your leader usually completes it. If they ask you for a **self check-in**, it shows up "
+              "in Requests.")
     st.caption("Every quarter since your first feedback, with its average rating, what you received and "
                "where your quarterly check-in stands. This view ignores the period filter.")
     actual = comun.trimestre_actual()
