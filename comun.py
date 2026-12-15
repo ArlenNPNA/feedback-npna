@@ -78,28 +78,47 @@ def puntos_calif(comp: str, valor: int) -> str:
     return f'<span class="fb-puntos">{llenos}{vacios}</span>'
 
 
-def tarjeta_anecdota(f: dict, solo: str | None = None) -> str:
-    """Tarjeta visual de una anécdota: franja azul marino, quién y cuándo,
-    y por competencia su píldora de color, sus puntitos 1-5 y lo que escribieron.
-    Con solo=competencia muestra únicamente esa."""
+# Ícono de cada competencia (Material Symbols, la misma librería de íconos de Streamlit).
+# Si llegan los íconos oficiales de los valores, se cambian aquí.
+ICONO_COMP: dict[str, str] = {
+    "Passion for Client Service": "handshake",
+    "NPNA Development": "rocket_launch",
+    "Leadership": "emoji_people",
+    "Agility": "bolt",
+    "Business Acumen": "query_stats",
+    "Technical Capabilities": "construction",
+}
+
+
+def icono_comp(comp: str) -> str:
+    """Círculo con el degradado de la competencia y su ícono en blanco."""
+    return (f'<span class="fb-vicono" style="background:{grad_comp(comp, 135)}">'
+            f'<span class="ms">{ICONO_COMP.get(comp, "star")}</span></span>')
+
+
+def tarjetas_valores(anecdotas: list[dict], solo: str | None = None) -> str:
+    """Una tarjeta por competencia calificada: ícono y nombre del valor, calificación,
+    quién la dio y cuándo, y dos botones; al pasar el cursor se despliega lo que escribieron."""
     from html import escape as _e
-    items = [it for it in f.get("items", []) if solo is None or it["competencia"] == solo]
-    franja = f'<span style="background:{P["marino"]}"></span>'  # franja superior siempre azul marino
-    iniciales = "".join(x[0] for x in nombre(f["de"]).split()[:2]).upper()
-    cuerpo = []
-    for it in items:
-        comp, v = it["competencia"], it["calificacion"]
-        textos = "".join(
-            f'<div class="txt" style="border-left-color:{P["marino"]}">'
-            f'<small style="color:{P["marino"]}">{t}</small>{_e(it[c])}</div>'
-            for k, (c, t) in enumerate([("bien", "What went well"), ("mejorar", "What to improve")]) if it.get(c))
-        cuerpo.append(f'<div class="item"><div class="fila">{chip_comp(comp)}'
-                      f'<span class="v">{ESCALA[v]} {puntos_calif(comp, v)}<b style="color:{P["marino"]}">{v}</b>'
-                      f'</span></div>{textos}</div>')
-    return (f'<div class="fb-anec"><div class="franja">{franja}</div>'
-            f'<div class="cab"><span class="av">{iniciales}</span><div><div class="quien">{_e(nombre(f["de"]))}</div>'
-            f'<div class="cuando">{_e(puesto(f["de"]))} · {trimestre_de(f["fecha"])} · {fecha_bonita(f["fecha"])}'
-            f'</div></div></div>{"".join(cuerpo)}</div>')
+    tarjetas = []
+    for f in anecdotas:
+        for it in f.get("items", []):
+            comp, v = it["competencia"], it.get("calificacion")
+            if solo and comp != solo:
+                continue
+            botones = "".join(
+                f'<span class="fb-vbtn" tabindex="0">{t}<span class="fb-vpop">'
+                f'<b style="border-left-color:{color_comp(comp)}">{t}</b>{_e(it[c])}</span></span>'
+                for c, t in [("bien", "What went well"), ("mejorar", "What to improve")] if it.get(c))
+            calif = (f'<div class="fb-vcal">{ESCALA[v]} {puntos_calif(comp, v)}<b>{v}</b></div>' if v else "")
+            tarjetas.append(
+                f'<div class="fb-valor"><div class="fb-vcab">{icono_comp(comp)}'
+                f'<span class="t">{_e(comp)}</span></div>{calif}'
+                f'<div class="fb-vquien"><div class="q"><span class="av">{_e(nombre(f["de"])[:1].upper())}</span>'
+                f'{_e(nombre(f["de"]))}</div><div class="d">{_e(puesto(f["de"]))}<br>'
+                f'{trimestre_de(f["fecha"])} · {fecha_bonita(f["fecha"])}</div></div>'
+                f'<div class="fb-vbtns">{botones}</div></div>')
+    return f'<div class="fb-valores">{"".join(tarjetas)}</div>'
 
 
 def css_colores_competencias() -> str:
@@ -361,6 +380,37 @@ textarea {{ resize: none !important; }}
     font-size:11px; letter-spacing:.4px; }}
 .fb-rec-item .de {{ font-size:14px; font-weight:700; color:{P['marino']}; margin-top:8px; }}
 .fb-rec-item .de .st {{ color:{P['amarillo']}; font-size:18px; margin-right:6px; }}
+
+/* Anécdotas: una tarjeta por valor; el comentario se despliega al pasar el cursor */
+.fb-valores {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:22px; margin-top:12px; }}
+.fb-valor {{ position:relative; background:{P['blanco']}; border:1px solid #E3E8F0; border-radius:14px;
+    box-shadow:0 2px 10px rgba(20,33,74,.06); padding:22px 22px 20px; }}
+.fb-valor:hover, .fb-valor:focus-within {{ z-index:20; }}
+.fb-vcab {{ display:flex; align-items:center; gap:14px; }}
+.fb-vcab .t {{ font-size:19px; font-weight:700; color:{P['marino']}; line-height:1.2; }}
+.fb-vicono {{ flex:0 0 52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; }}
+.fb-vicono .ms {{ font-family:"Material Symbols Rounded" !important; font-size:28px; color:#FFFFFF; line-height:1;
+    font-weight:normal; font-style:normal; letter-spacing:normal; text-transform:none; white-space:nowrap;
+    -webkit-font-feature-settings:"liga"; font-feature-settings:"liga"; }}
+.fb-vcal {{ display:flex; align-items:center; gap:8px; font-size:13px; color:{P['gris_texto']}; margin:14px 0 12px; }}
+.fb-vcal b {{ font-size:16px; color:{P['marino']}; }}
+.fb-vquien {{ background:{SOMBREADO}; border-radius:8px; padding:14px 16px; }}
+.fb-vquien .q {{ display:flex; align-items:center; gap:10px; font-size:15px; color:{P['marino']}; }}
+.fb-vquien .av {{ flex:0 0 28px; height:28px; border-radius:50%; background:{P['marino']}; color:#FFFFFF;
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; }}
+.fb-vquien .d {{ font-size:13px; color:{P['gris_texto']}; margin-top:10px; line-height:1.5; }}
+.fb-vbtns {{ display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }}
+.fb-vbtn {{ position:relative; flex:1 1 0; text-align:center; border:1.5px solid {P['marino']}; border-radius:999px;
+    padding:8px 12px; font-size:13px; color:{P['marino']}; cursor:default; white-space:nowrap; outline:none;
+    transition:background .15s, color .15s; }}
+.fb-vbtn:hover, .fb-vbtn:focus {{ background:{P['marino']}; color:#FFFFFF; }}
+.fb-vpop {{ position:absolute; top:calc(100% + 12px); left:50%; width:270px; transform:translate(-50%, -4px);
+    background:#FFFFFF; border-radius:8px; box-shadow:0 6px 20px rgba(20,33,74,.18); padding:16px 18px;
+    text-align:left; white-space:normal; font-size:14px; line-height:1.5; color:{P['marino']};
+    opacity:0; visibility:hidden; transition:opacity .2s, transform .2s; z-index:30; }}
+.fb-vpop b {{ display:block; font-size:15px; font-weight:700; border-left:3px solid; padding-left:8px;
+    margin-bottom:8px; line-height:1.1; }}
+.fb-vbtn:hover .fb-vpop, .fb-vbtn:focus .fb-vpop {{ opacity:1; visibility:visible; transform:translate(-50%, 0); }}
 
 /* Estrellitas de reconocimiento */
 .fb-estrellas {{ color:{P['amarillo']}; font-size:20px; letter-spacing:2px; white-space:nowrap; }}

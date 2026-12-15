@@ -65,16 +65,14 @@ with tab_res:
         for ident in elegidos:
             fid, comp = ident.split("|", 1)
             if fid in por_id:
-                comun.html(comun.tarjeta_anecdota(por_id[fid], solo=comp))
+                comun.html(comun.tarjetas_valores([por_id[fid]], solo=comp))
 
     if anecdotas:
         st.write("")
         with st.container(key="tarjeta_detalle"):
-            comun.html('<p class="fb-titulo chico">Read the anecdotes</p>')
-            cols = st.columns(2, gap="medium")
-            for i, f in enumerate(anecdotas):
-                with cols[i % 2]:
-                    comun.html(comun.tarjeta_anecdota(f))
+            comun.html('<p class="fb-titulo chico">Read the anecdotes</p>'
+                       '<p class="fb-sub">Hover over each button to read what they wrote.</p>')
+            comun.html(comun.tarjetas_valores(anecdotas))
 
 # ---------------------------------------------------------------------------
 # Reconocimientos
