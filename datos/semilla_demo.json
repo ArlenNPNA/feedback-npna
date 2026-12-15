@@ -2,7 +2,107 @@
   "feedback": [
     {
       "tipo": "anecdote",
-      "de": "valeria.torres@npna.com",
+      "de": "alexa.ochoa@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "fecha": "2026-04-22 10:15",
+      "items": [
+        {
+          "competencia": "Passion for Client Service",
+          "calificacion": 3,
+          "bien": "Answered the USMCOC event requests quickly and kept a friendly, professional tone.",
+          "mejorar": "Ask more questions about the client's goal before starting a deliverable."
+        },
+        {
+          "competencia": "Technical Capabilities",
+          "calificacion": 2,
+          "bien": "Learned the newsletter template fast.",
+          "mejorar": "Double-check numbers and links before sharing; two drafts needed rework."
+        },
+        {
+          "competencia": "Leadership",
+          "calificacion": 3,
+          "bien": "Volunteered to coordinate the event suppliers.",
+          "mejorar": ""
+        }
+      ],
+      "solicitud_id": null,
+      "id": "q2a01"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "alejandra.santos@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "fecha": "2026-05-28 17:40",
+      "items": [
+        {
+          "competencia": "Business Acumen",
+          "calificacion": 2,
+          "bien": "Showed curiosity about the logistics clients in the market study.",
+          "mejorar": "Connect the research to the client's decision: what does each number mean for them?"
+        },
+        {
+          "competencia": "Agility",
+          "calificacion": 3,
+          "bien": "Adjusted the deck quickly when the scope changed.",
+          "mejorar": "Flag earlier when a new request puts a deadline at risk."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "q2a02"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "jimena.villarreal@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "fecha": "2026-06-17 12:05",
+      "items": [
+        {
+          "competencia": "NPNA Development",
+          "calificacion": 4,
+          "bien": "Represented NPNA very well at the university recruiting fair.",
+          "mejorar": ""
+        },
+        {
+          "competencia": "Passion for Client Service",
+          "calificacion": 3,
+          "bien": "Followed up with every supplier the same day.",
+          "mejorar": "Anticipate what the client will ask in the next meeting."
+        }
+      ],
+      "solicitud_id": null,
+      "id": "q2a03"
+    },
+    {
+      "tipo": "recognition",
+      "de": "daniela.pisanty@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "fecha": "2026-06-05 09:30",
+      "competencia": "NPNA Development",
+      "texto": "Thank you for helping with the onboarding materials for the new interns; they were clear and ready on time.",
+      "solicitud_id": null,
+      "id": "q2r01"
+    },
+    {
+      "tipo": "quarterly",
+      "de": "alexa.ochoa@npna.com",
+      "para": "arlen.martinez@npna.com",
+      "fecha": "2026-07-03 11:00",
+      "trimestre": "Q2 2026",
+      "respuestas": {
+        "entrega": "Delivered the USMCOC event materials and the monthly newsletter on time; some drafts needed rework on details.",
+        "impacto": "The event suppliers were coordinated smoothly and the team could focus on the program.",
+        "progreso": "Picked up NPNA's tools and standards quickly.",
+        "progreso_comp": "Agility",
+        "foco": "Check work before sharing it and connect research to the client's goal.",
+        "foco_comp": "Technical Capabilities",
+        "carrera": "Goal for next quarter: own the newsletter end to end with no rework."
+      },
+      "solicitud_id": null,
+      "id": "q2q01"
+    },
+    {
+      "tipo": "anecdote",
+      "de": "alexa.ochoa@npna.com",
       "para": "arlen.martinez@npna.com",
       "fecha": "2026-09-12 11:20",
       "items": [
@@ -30,7 +130,7 @@
     },
     {
       "tipo": "anecdote",
-      "de": "diego.herrera@npna.com",
+      "de": "jimena.villarreal@npna.com",
       "para": "arlen.martinez@npna.com",
       "fecha": "2026-10-08 16:05",
       "items": [
@@ -52,7 +152,7 @@
     },
     {
       "tipo": "anecdote",
-      "de": "sofia.ramirez@npna.com",
+      "de": "alejandra.santos@npna.com",
       "para": "arlen.martinez@npna.com",
       "fecha": "2026-11-14 10:40",
       "solicitud_id": "r001",
@@ -80,7 +180,7 @@
     },
     {
       "tipo": "anecdote",
-      "de": "valeria.torres@npna.com",
+      "de": "alexa.ochoa@npna.com",
       "para": "arlen.martinez@npna.com",
       "fecha": "2026-12-02 13:15",
       "items": [
@@ -108,7 +208,7 @@
     },
     {
       "tipo": "recognition",
-      "de": "mateo.garcia@npna.com",
+      "de": "jesus.gonzalez@npna.com",
       "para": "arlen.martinez@npna.com",
       "fecha": "2026-10-21 09:30",
       "competencia": "NPNA Development",
@@ -118,7 +218,7 @@
     },
     {
       "tipo": "recognition",
-      "de": "camila.lopez@npna.com",
+      "de": "daniela.pisanty@npna.com",
       "para": "arlen.martinez@npna.com",
       "fecha": "2026-11-19 17:10",
       "competencia": "Passion for Client Service",
@@ -128,7 +228,7 @@
     },
     {
       "tipo": "recognition",
-      "de": "andres.navarro@npna.com",
+      "de": "gloria.cardenas@npna.com",
       "para": "arlen.martinez@npna.com",
       "fecha": "2026-12-05 12:00",
       "competencia": "Technical Capabilities",
@@ -138,7 +238,7 @@
     },
     {
       "tipo": "quarterly",
-      "de": "valeria.torres@npna.com",
+      "de": "alexa.ochoa@npna.com",
       "para": "arlen.martinez@npna.com",
       "fecha": "2026-10-03 15:00",
       "trimestre": "Q3 2026",
@@ -157,7 +257,7 @@
     {
       "tipo": "recognition",
       "de": "arlen.martinez@npna.com",
-      "para": "mateo.garcia@npna.com",
+      "para": "jesus.gonzalez@npna.com",
       "fecha": "2026-11-28 10:10",
       "competencia": "Agility",
       "texto": "You adapted the Transformation content in one day when the scope changed. Thank you!",
@@ -167,7 +267,7 @@
     {
       "tipo": "anecdote",
       "de": "arlen.martinez@npna.com",
-      "para": "camila.lopez@npna.com",
+      "para": "daniela.pisanty@npna.com",
       "fecha": "2026-12-01 18:20",
       "items": [
         {
@@ -182,8 +282,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "andres.navarro@npna.com",
-      "para": "valeria.torres@npna.com",
+      "de": "gloria.cardenas@npna.com",
+      "para": "alexa.ochoa@npna.com",
       "fecha": "2026-09-27 10:30",
       "items": [
         {
@@ -210,8 +310,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "andres.navarro@npna.com",
-      "para": "valeria.torres@npna.com",
+      "de": "gloria.cardenas@npna.com",
+      "para": "alexa.ochoa@npna.com",
       "fecha": "2026-09-27 10:15",
       "items": [
         {
@@ -232,8 +332,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "sofia.ramirez@npna.com",
-      "para": "valeria.torres@npna.com",
+      "de": "alejandra.santos@npna.com",
+      "para": "alexa.ochoa@npna.com",
       "fecha": "2026-10-18 13:15",
       "items": [
         {
@@ -254,8 +354,8 @@
     },
     {
       "tipo": "recognition",
-      "de": "andres.navarro@npna.com",
-      "para": "valeria.torres@npna.com",
+      "de": "gloria.cardenas@npna.com",
+      "para": "alexa.ochoa@npna.com",
       "fecha": "2026-11-07 12:00",
       "competencia": "Agility",
       "texto": "Brought a fresh idea that the client adopted.",
@@ -264,8 +364,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "diego.herrera@npna.com",
-      "para": "sofia.ramirez@npna.com",
+      "de": "jimena.villarreal@npna.com",
+      "para": "alejandra.santos@npna.com",
       "fecha": "2026-11-10 11:15",
       "items": [
         {
@@ -292,8 +392,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "valeria.torres@npna.com",
-      "para": "sofia.ramirez@npna.com",
+      "de": "alexa.ochoa@npna.com",
+      "para": "alejandra.santos@npna.com",
       "fecha": "2026-12-07 10:30",
       "items": [
         {
@@ -320,8 +420,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "andres.navarro@npna.com",
-      "para": "sofia.ramirez@npna.com",
+      "de": "gloria.cardenas@npna.com",
+      "para": "alejandra.santos@npna.com",
       "fecha": "2026-11-21 16:30",
       "items": [
         {
@@ -348,8 +448,8 @@
     },
     {
       "tipo": "recognition",
-      "de": "valeria.torres@npna.com",
-      "para": "sofia.ramirez@npna.com",
+      "de": "alexa.ochoa@npna.com",
+      "para": "alejandra.santos@npna.com",
       "fecha": "2026-11-07 12:00",
       "competencia": "Agility",
       "texto": "Delivered a solid analysis ahead of the deadline.",
@@ -358,8 +458,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "sofia.ramirez@npna.com",
-      "para": "diego.herrera@npna.com",
+      "de": "alejandra.santos@npna.com",
+      "para": "jimena.villarreal@npna.com",
       "fecha": "2026-12-02 16:45",
       "items": [
         {
@@ -380,8 +480,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "sofia.ramirez@npna.com",
-      "para": "diego.herrera@npna.com",
+      "de": "alejandra.santos@npna.com",
+      "para": "jimena.villarreal@npna.com",
       "fecha": "2026-10-03 11:15",
       "items": [
         {
@@ -408,8 +508,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "andres.navarro@npna.com",
-      "para": "diego.herrera@npna.com",
+      "de": "gloria.cardenas@npna.com",
+      "para": "jimena.villarreal@npna.com",
       "fecha": "2026-10-23 09:45",
       "items": [
         {
@@ -436,8 +536,8 @@
     },
     {
       "tipo": "recognition",
-      "de": "sofia.ramirez@npna.com",
-      "para": "diego.herrera@npna.com",
+      "de": "alejandra.santos@npna.com",
+      "para": "jimena.villarreal@npna.com",
       "fecha": "2026-11-03 12:00",
       "competencia": "Leadership",
       "texto": "Brought a fresh idea that the client adopted.",
@@ -446,8 +546,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "valeria.torres@npna.com",
-      "para": "mateo.garcia@npna.com",
+      "de": "alexa.ochoa@npna.com",
+      "para": "jesus.gonzalez@npna.com",
       "fecha": "2026-09-04 11:00",
       "items": [
         {
@@ -468,8 +568,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "diego.herrera@npna.com",
-      "para": "mateo.garcia@npna.com",
+      "de": "jimena.villarreal@npna.com",
+      "para": "jesus.gonzalez@npna.com",
       "fecha": "2026-11-20 16:00",
       "items": [
         {
@@ -490,8 +590,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "diego.herrera@npna.com",
-      "para": "mateo.garcia@npna.com",
+      "de": "jimena.villarreal@npna.com",
+      "para": "jesus.gonzalez@npna.com",
       "fecha": "2026-11-24 16:15",
       "items": [
         {
@@ -513,7 +613,7 @@
     {
       "tipo": "recognition",
       "de": "arlen.martinez@npna.com",
-      "para": "mateo.garcia@npna.com",
+      "para": "jesus.gonzalez@npna.com",
       "fecha": "2026-11-18 12:00",
       "competencia": "Leadership",
       "texto": "Supported teammates when the workload peaked.",
@@ -522,8 +622,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "diego.herrera@npna.com",
-      "para": "camila.lopez@npna.com",
+      "de": "jimena.villarreal@npna.com",
+      "para": "daniela.pisanty@npna.com",
       "fecha": "2026-11-06 12:30",
       "items": [
         {
@@ -545,7 +645,7 @@
     {
       "tipo": "anecdote",
       "de": "arlen.martinez@npna.com",
-      "para": "camila.lopez@npna.com",
+      "para": "daniela.pisanty@npna.com",
       "fecha": "2026-12-06 09:00",
       "items": [
         {
@@ -566,8 +666,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "valeria.torres@npna.com",
-      "para": "camila.lopez@npna.com",
+      "de": "alexa.ochoa@npna.com",
+      "para": "daniela.pisanty@npna.com",
       "fecha": "2026-09-08 12:45",
       "items": [
         {
@@ -595,7 +695,7 @@
     {
       "tipo": "recognition",
       "de": "arlen.martinez@npna.com",
-      "para": "camila.lopez@npna.com",
+      "para": "daniela.pisanty@npna.com",
       "fecha": "2026-11-04 12:00",
       "competencia": "Agility",
       "texto": "Delivered a solid analysis ahead of the deadline.",
@@ -605,7 +705,7 @@
     {
       "tipo": "anecdote",
       "de": "arlen.martinez@npna.com",
-      "para": "andres.navarro@npna.com",
+      "para": "gloria.cardenas@npna.com",
       "fecha": "2026-09-26 15:45",
       "items": [
         {
@@ -632,8 +732,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "valeria.torres@npna.com",
-      "para": "andres.navarro@npna.com",
+      "de": "alexa.ochoa@npna.com",
+      "para": "gloria.cardenas@npna.com",
       "fecha": "2026-10-01 10:15",
       "items": [
         {
@@ -660,8 +760,8 @@
     },
     {
       "tipo": "anecdote",
-      "de": "diego.herrera@npna.com",
-      "para": "andres.navarro@npna.com",
+      "de": "jimena.villarreal@npna.com",
+      "para": "gloria.cardenas@npna.com",
       "fecha": "2026-09-24 16:45",
       "items": [
         {
@@ -688,8 +788,8 @@
     },
     {
       "tipo": "recognition",
-      "de": "sofia.ramirez@npna.com",
-      "para": "andres.navarro@npna.com",
+      "de": "alejandra.santos@npna.com",
+      "para": "gloria.cardenas@npna.com",
       "fecha": "2026-11-06 12:00",
       "competencia": "Leadership",
       "texto": "Brought a fresh idea that the client adopted.",
@@ -701,7 +801,7 @@
     {
       "id": "r001",
       "de": "arlen.martinez@npna.com",
-      "para": "sofia.ramirez@npna.com",
+      "para": "alejandra.santos@npna.com",
       "tipo": "anecdote",
       "trimestre": null,
       "mensaje": "Would love your view on the quiz app and the AI upskilling work.",
@@ -712,7 +812,7 @@
     {
       "id": "r002",
       "de": "arlen.martinez@npna.com",
-      "para": "diego.herrera@npna.com",
+      "para": "jimena.villarreal@npna.com",
       "tipo": "anecdote",
       "trimestre": null,
       "mensaje": "Any feedback on the T-MEC pitch slides?",
@@ -722,7 +822,7 @@
     },
     {
       "id": "r003",
-      "de": "valeria.torres@npna.com",
+      "de": "alexa.ochoa@npna.com",
       "para": "arlen.martinez@npna.com",
       "tipo": "quarterly",
       "trimestre": "Q4 2026",
@@ -733,7 +833,7 @@
     },
     {
       "id": "r004",
-      "de": "mateo.garcia@npna.com",
+      "de": "jesus.gonzalez@npna.com",
       "para": "arlen.martinez@npna.com",
       "tipo": "anecdote",
       "trimestre": null,
@@ -744,8 +844,8 @@
     },
     {
       "id": "r005",
-      "de": "sofia.ramirez@npna.com",
-      "para": "valeria.torres@npna.com",
+      "de": "alejandra.santos@npna.com",
+      "para": "alexa.ochoa@npna.com",
       "tipo": "anecdote",
       "trimestre": null,
       "mensaje": "",

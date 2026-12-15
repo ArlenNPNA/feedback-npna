@@ -97,26 +97,34 @@ with st.container(key=f"tarjeta_{tipo}"):
         if elegidas:
             st.caption(f"{len(elegidas)} selected")
         elegidas = [c for c in comun.COMPETENCIAS if c in (elegidas or [])]   # mismo orden siempre
+        quien = comun.primer_nombre(para) if para else "this person"
+        rol_para = comun.rol_de(para) if para else None
+        esperado = (("an " if rol_para[0] in "AEIOU" else "a ") + rol_para) if rol_para else "their role"
+        comps_rol = comun.PROGRESION["familias"][comun.familia_de(rol_para)]["competencias"] if rol_para else {}
         for i, comp in enumerate(elegidas):
             k = comun.COMPETENCIAS.index(comp)
             with st.container(key=f"comp_{k}"):
                 with st.container(key=f"compcab_{k}"):
-                    a, b = st.columns([2.2, 1], vertical_alignment="center")
-                    a.markdown(f'<p class="fb-comp-t">{comp}</p><p class="fb-comp-d">{comun.DESCRIPCION[comp]}</p>',
-                               unsafe_allow_html=True)
+                    a, b = st.columns([1.7, 1], gap="large", vertical_alignment="center")
+                    pregunta = comun.PREGUNTA[comp].format(n=escape(quien))
+                    titulo_color = comun.color_comp(comp) if comp not in comun.TEXTO_SOBRE else "#B98A1E"
+                    a.markdown(f'<p class="fb-comp-t" style="color:{titulo_color}">{comp}</p>'
+                               f'<p class="fb-comp-q">{pregunta}</p>'
+                               f'<p class="fb-comp-d">Rate it from 1 to 5 against what we expect from '
+                               f'{escape(esperado)}. 3 means they meet it.</p>', unsafe_allow_html=True)
                     with b:
-                        cal = st.slider("Rating vs. role expectations", min_value=1, max_value=5, value=3,
-                                        step=1, key=f"anec_cal_{k}_{n}",
-                                        help="Rate against what the Progression Framework expects for "
-                                             "this person's role and level.\n\n" + comun.texto_escala())
+                        mirar = ("\n\n**What we expect from " + esperado + ":**\n" +
+                                 "\n".join(f"- {x}" for x in comps_rol[comp][1:])) if comps_rol else ""
+                        cal = st.slider("Rating", min_value=1, max_value=5, value=3, step=1,
+                                        key=f"anec_cal_{k}_{n}", help=comun.texto_escala() + mirar)
                         st.caption(f"**{cal} · {comun.ESCALA[cal]}**")
                 with st.container(key=f"compcuerpo_{k}"):
                     a, b = st.columns(2, gap="medium")
                     with a, st.container(key=f"bien_{k}"):
-                        st.text_area("What is this person doing well?", key=f"anec_bien_{k}_{n}", height=120,
+                        st.text_area(f"What is {quien} doing well?", key=f"anec_bien_{k}_{n}", height=120,
                                      placeholder="Share a specific situation, what they did and the impact it had.")
                     with b, st.container(key=f"mejorar_{k}"):
-                        st.text_area("What are this person's areas for improvement?", key=f"anec_mej_{k}_{n}",
+                        st.text_area(f"What could {quien} improve?", key=f"anec_mej_{k}_{n}",
                                      height=120, placeholder="What should they change or strengthen, and how? "
                                                              "Be specific and constructive.")
         st.write("")
@@ -227,6 +235,7 @@ if tipo == "recognition":
             if not recientes:
                 st.caption("No recognitions yet. Be the first one!")
             for f in recientes:
-                comun.html(f'<div class="fb-cita" style="border-left-color:{comun.P["amarillo"]}">'
-                           f'<b>★ {escape(comun.nombre(f["para"]))} · {escape(f["competencia"])}</b>'
-                           f'from {escape(comun.nombre(f["de"]))} · {comun.fecha_bonita(f["fecha"])}</div>')
+                comun.html(f'<div class="fb-cita" style="border-left-color:{comun.color_comp(f["competencia"], 1)}">'
+                           f'<b>★ {escape(comun.nombre(f["para"]))}</b>{comun.chip_comp(f["competencia"])}'
+                           f'<div style="font-size:13px;color:#595959;margin-top:4px">from '
+                           f'{escape(comun.nombre(f["de"]))} · {comun.fecha_bonita(f["fecha"])}</div></div>')

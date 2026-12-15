@@ -1,15 +1,15 @@
 {
-  "_nota": "Edita aquí las competencias, la escala, los tipos de feedback y el directorio de prueba. Todo el contenido de este demo es ficticio.",
+  "_nota": "Edita aquí las competencias, la escala, los tipos de feedback y el directorio de prueba. Las personas son del equipo real (deck 'Block 7: Practice-Specific Immersion'); el feedback de ejemplo es ficticio.",
 
   "dominio_permitido": "npna.com",
 
   "competencias": [
-    {"nombre": "Passion for Client Service", "descripcion": "Builds a relationship with our clients based on trust, accompanying their transformation endeavors and providing an unrivaled collaborative experience."},
-    {"nombre": "Business Acumen", "descripcion": "Deep understanding of the client, the factors impacting their business, and the industry it operates in."},
-    {"nombre": "Leadership", "descripcion": "Develops self as a leader who serves, develops, and empowers others to become the best professional they can be by guiding with a clear vision and empathy towards others."},
-    {"nombre": "Agility", "descripcion": "Assesses and changes course quickly by adapting to new situations with a positive attitude and maintaining focus on what is best for the client."},
-    {"nombre": "Technical Capabilities", "descripcion": "Understanding of the tools required to perform a project and the appropriate knowledge to be an advisor of value to the client."},
-    {"nombre": "NPNA Development", "descripcion": "Participates, develops, and leads activities, trainings and initiatives to execute NPNA's strategy and drive personal growth."}
+    {"nombre": "Passion for Client Service", "descripcion": "Builds a relationship with our clients based on trust, accompanying their transformation endeavors and providing an unrivaled collaborative experience.", "pregunta": "How does {n} build trust with the client and make their work easier?"},
+    {"nombre": "Business Acumen", "descripcion": "Deep understanding of the client, the factors impacting their business, and the industry it operates in.", "pregunta": "How well does {n} understand the client, its business and its industry?"},
+    {"nombre": "Leadership", "descripcion": "Develops self as a leader who serves, develops, and empowers others to become the best professional they can be by guiding with a clear vision and empathy towards others.", "pregunta": "How does {n} serve, develop and empower the people around them?"},
+    {"nombre": "Agility", "descripcion": "Assesses and changes course quickly by adapting to new situations with a positive attitude and maintaining focus on what is best for the client.", "pregunta": "How does {n} adapt when plans change, keeping a positive attitude and the client first?"},
+    {"nombre": "Technical Capabilities", "descripcion": "Understanding of the tools required to perform a project and the appropriate knowledge to be an advisor of value to the client.", "pregunta": "How well does {n} master the tools and knowledge the project needs?"},
+    {"nombre": "NPNA Development", "descripcion": "Participates, develops, and leads activities, trainings and initiatives to execute NPNA's strategy and drive personal growth.", "pregunta": "How does {n} help NPNA grow through trainings, initiatives and culture?"}
   ],
 
   "escala": {
@@ -60,12 +60,14 @@
   ],
 
   "empleados": [
-    {"correo": "arlen.martinez@npna.com", "nombre": "Arlen Martínez", "puesto": "Marketing & Chief of Staff Intern"},
-    {"correo": "valeria.torres@npna.com", "nombre": "Valeria Torres", "puesto": "Manager, Marketing"},
-    {"correo": "sofia.ramirez@npna.com", "nombre": "Sofía Ramírez", "puesto": "Consultant, Strategy"},
-    {"correo": "diego.herrera@npna.com", "nombre": "Diego Herrera", "puesto": "Senior Consultant, Expansion"},
-    {"correo": "mateo.garcia@npna.com", "nombre": "Mateo García", "puesto": "Analyst, Transformation"},
-    {"correo": "camila.lopez@npna.com", "nombre": "Camila López", "puesto": "HR Specialist"},
-    {"correo": "andres.navarro@npna.com", "nombre": "Andrés Navarro", "puesto": "IT Lead"}
+    {"correo": "arlen.martinez@npna.com", "nombre": "Arlen Martínez", "puesto": "Chief of Staff Intern · Marketing & Communications", "rol": "Intern"},
+    {"correo": "alexa.ochoa@npna.com", "nombre": "Alexa Ochoa", "puesto": "Chief of Staff · Marketing & Communications", "rol": "Manager I"},
+    {"correo": "kate.ayala@npna.com", "nombre": "Kate Ayala", "puesto": "Marketing Associate · Marketing & Communications", "rol": "Associate I"},
+    {"correo": "angie.vazquez@npna.com", "nombre": "Angie Vazquez", "puesto": "Strategic Projects Intern · Marketing & Communications", "rol": "Intern"},
+    {"correo": "alejandra.santos@npna.com", "nombre": "Alejandra Santos", "puesto": "Sr. Associate · Business Strategy & Intelligence", "rol": "Sr. Associate I"},
+    {"correo": "jimena.villarreal@npna.com", "nombre": "Jimena Villarreal", "puesto": "Sr. Expansion Manager · Operations Expansion", "rol": "Sr. Manager"},
+    {"correo": "jesus.gonzalez@npna.com", "nombre": "Jesús González", "puesto": "Oracle Associate · IT-Driven Transformation", "rol": "Associate I"},
+    {"correo": "daniela.pisanty@npna.com", "nombre": "Daniela Pisanty", "puesto": "HR Manager · HR & Accounting", "rol": "Manager I"},
+    {"correo": "gloria.cardenas@npna.com", "nombre": "Gloria Cardenas", "puesto": "IT Manager · IT-Driven Transformation", "rol": "Manager I"}
   ]
 }

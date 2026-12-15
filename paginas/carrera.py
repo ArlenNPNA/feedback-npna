@@ -39,7 +39,7 @@ plan = almacen.leer_plan(yo)
 ss.setdefault("icp_nonce", 0)
 if ss.get("icp_de") != yo:
     ss.icp_de = yo
-    ss.icp_rol = plan.get("rol") or comun.rol_sugerido(comun.puesto(yo))
+    ss.icp_rol = comun.rol_de(yo)
     ss.icp_lider = plan.get("lider")
     ss.icp_estado = plan.get("estado", ESTADOS_PLAN[0])
     for clave, _, _ in CAMPOS_YO:
@@ -128,7 +128,8 @@ with t_comp, st.container(key="tarjeta_competencias"):
     h2.caption("My rating")
     h3.caption("Feedback")
     for k, comp in enumerate(comun.COMPETENCIAS):
-        c1, c2, c3 = st.columns([1.3, 1.6, 0.6], vertical_alignment="center")
+        fila = st.container(key=f"icprow_{k}")
+        c1, c2, c3 = fila.columns([1.3, 1.6, 0.6], vertical_alignment="center")
         with c1:
             with st.popover(comp, type="tertiary", help="What's expected for your role"):
                 st.markdown(f"**{comp}**")

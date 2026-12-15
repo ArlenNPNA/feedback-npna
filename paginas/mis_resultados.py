@@ -48,12 +48,12 @@ tab_res, tab_rec, tab_q, tab_dados = st.tabs(["Ratings", "Recognitions", "Quarte
 # ---------------------------------------------------------------------------
 with tab_res:
     with st.container(key="tarjeta_barras"):
-        comun.titulo_con_ayuda("", "Average by competency", key="ayuda_barras")
-        if anecdotas:
-            st.caption("Each bar is your average. Every dot is one rating you received: hover over it "
-                       "(or tap it) to see who gave it, when, and the anecdote behind it. "
-                       "The dashed line marks 3 = Meets expectations.")
-        else:
+        comun.titulo_con_ayuda(
+            "", "Average by competency", key="ayuda_barras",
+            intro="Each bar is your average. Every dot is one rating you received: hover over it "
+                  "(or tap it) to see who gave it, when, and the anecdote behind it. "
+                  "The dashed line marks 3 = Meets expectations.")
+        if not anecdotas:
             st.caption("No ratings in this period yet.")
         evento = comun.grafica_competencias(anecdotas, key=f"graf_{periodo}")
         elegidos = []
@@ -61,43 +61,20 @@ with tab_res:
             elegidos = [x.get("id") for x in evento.selection.get("calificacion", [])]
         except AttributeError:
             pass
-        if elegidos:
-            por_id = {f["id"]: f for f in anecdotas}
-            for ident in elegidos:
-                fid, comp = ident.split("|", 1)
-                f = por_id.get(fid)
-                it = next((x for x in (f or {}).get("items", []) if x["competencia"] == comp), None)
-                if not it:
-                    continue
-                bien = (f'<div class="fb-cita bien"><b style="color:{comun.VERDE_TXT}">Doing well</b>'
-                        f'{escape(it["bien"])}</div>') if it.get("bien") else ""
-                mej = (f'<div class="fb-cita mejorar"><b style="color:{comun.CAFE_TXT}">To improve</b>'
-                       f'{escape(it["mejorar"])}</div>') if it.get("mejorar") else ""
-                with st.container(border=True):
-                    comun.html(f'<div style="display:flex;align-items:center;gap:10px">'
-                               f'{comun.circulo_calif(it["calificacion"])}<b>{escape(comp)}</b>'
-                               f'<span style="font-size:13px;color:#595959">{comun.ESCALA[it["calificacion"]]} · '
-                               f'{escape(comun.nombre(f["de"]))} · {comun.trimestre_de(f["fecha"])} · '
-                               f'{comun.fecha_bonita(f["fecha"])}</span></div>{bien}{mej}')
+        por_id = {f["id"]: f for f in anecdotas}
+        for ident in elegidos:
+            fid, comp = ident.split("|", 1)
+            if fid in por_id:
+                comun.html(comun.tarjeta_anecdota(por_id[fid], solo=comp))
 
     if anecdotas:
         st.write("")
         with st.container(key="tarjeta_detalle"):
-            comun.html('<div class="fb-etiqueta">Read the anecdotes</div>'
-                       '<p class="fb-titulo chico">What they wrote</p>')
-            for f in anecdotas:
-                titulo = (f"{comun.nombre(f['de'])} · {comun.fecha_bonita(f['fecha'])} · "
-                          f"{len(f['items'])} competenc{'ies' if len(f['items']) != 1 else 'y'}")
-                with st.expander(titulo):
-                    for it in f["items"]:
-                        bien = (f'<div class="fb-cita bien"><b style="color:{comun.VERDE_TXT}">Doing well</b>'
-                                f'{escape(it["bien"])}</div>') if it.get("bien") else ""
-                        mej = (f'<div class="fb-cita mejorar"><b style="color:{comun.CAFE_TXT}">To improve</b>'
-                               f'{escape(it["mejorar"])}</div>') if it.get("mejorar") else ""
-                        comun.html(f'<div style="display:flex;align-items:center;gap:10px;margin-top:8px">'
-                                   f'{comun.circulo_calif(it["calificacion"])}<b>{escape(it["competencia"])}</b>'
-                                   f'<span style="font-size:13px;color:#595959">'
-                                   f'{comun.ESCALA[it["calificacion"]]}</span></div>{bien}{mej}')
+            comun.html('<p class="fb-titulo chico">Read the anecdotes</p>')
+            cols = st.columns(2, gap="medium")
+            for i, f in enumerate(anecdotas):
+                with cols[i % 2]:
+                    comun.html(comun.tarjeta_anecdota(f))
 
 # ---------------------------------------------------------------------------
 # Reconocimientos
@@ -107,12 +84,14 @@ with tab_rec, st.container(key="tarjeta_rec"):
                f'<p class="fb-titulo chico">{len(reconocimientos)} moments recognized</p>')
     if reconocimientos:
         conteo = {c: sum(f["competencia"] == c for f in reconocimientos) for c in comun.COMPETENCIAS}
-        comun.html("<div>" + "".join(npna.etiqueta(f"{c} · {v}") for c, v in conteo.items() if v) + "</div>")
+        comun.html('<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+                   "".join(comun.chip_comp(c, f" · {v}") for c, v in conteo.items() if v) + "</div>")
     else:
         st.caption("No recognitions in this period yet.")
     for f in reconocimientos:
-        comun.html(f'<div class="fb-cita" style="margin-top:14px"><b>{escape(comun.nombre(f["de"]))} · '
-                   f'{escape(f["competencia"])} · {comun.fecha_bonita(f["fecha"])}</b>{escape(f["texto"])}</div>')
+        comun.html(f'<div class="fb-cita" style="margin-top:14px;border-left-color:{comun.color_comp(f["competencia"], 1)}">'
+                   f'<b>{escape(comun.nombre(f["de"]))} · {comun.fecha_bonita(f["fecha"])}</b>'
+                   f'{comun.chip_comp(f["competencia"])}<div style="margin-top:6px">{escape(f["texto"])}</div></div>')
 
 # ---------------------------------------------------------------------------
 # Quarterly check-ins
@@ -154,8 +133,10 @@ with tab_q, st.container(key="tarjeta_quarters"):
             with st.container(border=True, width=230):
                 st.metric(q + (" · current" if q == actual else ""),
                           f"{prom_q:.1f}" if prom_q is not None else "–",
-                          delta=f"{delta:+.1f} vs. previous" if delta is not None else None,
+                          delta=(f"{delta:+.1f} vs. previous" if delta is not None
+                                 else "First quarter" if prom_q is not None else "No ratings yet"),
                           delta_color="normal" if delta else "off",
+                          delta_arrow="auto" if delta else "off",
                           help="Average of the anecdote ratings received in this quarter (1–5).")
                 st.progress(min(max(avance_t, 0.0), 1.0), text=texto_t)
                 comun.html(f'<div style="font-size:13px;color:#595959;margin:2px 0 8px">'
@@ -175,7 +156,7 @@ with tab_q, st.container(key="tarjeta_q"):
             r = f["respuestas"]
             for i, p in enumerate(comun.PREGUNTAS_Q, start=1):
                 comp = r.get(p["clave"] + "_comp")
-                extra = f' <span class="fb-chip">{escape(comp)}</span>' if comp else ""
+                extra = f' {comun.chip_comp(comp)}' if comp else ""
                 comun.html(f'<div class="fb-preg"><span class="n">{i}</span>{p["titulo"]}{extra}</div>'
                            f'<div class="fb-cita">{escape(r.get(p["clave"], ""))}</div>')
 

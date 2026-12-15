@@ -25,6 +25,92 @@ CONFIG = json.loads((RAIZ / "config.json").read_text(encoding="utf-8"))
 
 COMPETENCIAS: list[str] = [c["nombre"] for c in CONFIG["competencias"]]
 DESCRIPCION: dict[str, str] = {c["nombre"]: c["descripcion"] for c in CONFIG["competencias"]}
+PREGUNTA: dict[str, str] = {c["nombre"]: c.get("pregunta", "") for c in CONFIG["competencias"]}
+
+# Color de cada competencia (gráfica de valores NPNA): degradado de oscuro a claro
+COLOR_COMP: dict[str, list[str]] = {
+    "Passion for Client Service": ["#882925", "#AD2F2A", "#D23630"],
+    "NPNA Development": ["#BD4F31", "#DA7D45", "#EA9D50"],
+    "Leadership": ["#F3B64E", "#F4BD4A", "#F5C447"],
+    "Agility": ["#336E3C", "#4B843D", "#85B049"],
+    "Business Acumen": ["#274473", "#2E5789", "#366AA0"],
+    "Technical Capabilities": ["#6294AF", "#7AA6C3", "#8BB3D0"],
+}
+TEXTO_SOBRE: dict[str, str] = {"Leadership": "#14214A"}   # texto oscuro sobre el amarillo
+
+
+def color_comp(comp: str, i: int = 0) -> str:
+    """Tono de la competencia: 0 = oscuro, 1 = medio, 2 = claro."""
+    return COLOR_COMP.get(comp, ["#14214A"] * 3)[i]
+
+
+def grad_comp(comp: str, angulo: int = 90) -> str:
+    c = COLOR_COMP.get(comp, ["#14214A"] * 3)
+    return f"linear-gradient({angulo}deg, {c[0]} 0%, {c[1]} 55%, {c[2]} 100%)"
+
+
+def chip_comp(comp: str, extra: str = "") -> str:
+    """Píldora con el degradado de la competencia."""
+    from html import escape as _e
+    texto = TEXTO_SOBRE.get(comp, "#FFFFFF")
+    return (f'<span class="fb-cchip" style="background:{grad_comp(comp)};color:{texto}">'
+            f'{_e(comp)}{extra}</span>')
+
+
+def puntos_calif(comp: str, valor: int) -> str:
+    """Cinco puntitos; se llenan con el color de la competencia hasta la calificación."""
+    llenos = "".join(f'<i style="background:{color_comp(comp, min(k, 2))}"></i>' for k in range(valor))
+    vacios = "<i></i>" * (5 - valor)
+    return f'<span class="fb-puntos">{llenos}{vacios}</span>'
+
+
+def tarjeta_anecdota(f: dict, solo: str | None = None) -> str:
+    """Tarjeta visual de una anécdota: franja con los colores de sus competencias, quién y cuándo,
+    y por competencia su píldora de color, sus puntitos 1-5 y lo que escribieron.
+    Con solo=competencia muestra únicamente esa."""
+    from html import escape as _e
+    items = [it for it in f.get("items", []) if solo is None or it["competencia"] == solo]
+    franja = "".join(f'<span style="background:{grad_comp(it["competencia"])}"></span>' for it in items)
+    iniciales = "".join(x[0] for x in nombre(f["de"]).split()[:2]).upper()
+    cuerpo = []
+    for it in items:
+        comp, v = it["competencia"], it["calificacion"]
+        oscuro = color_comp(comp) if comp not in TEXTO_SOBRE else "#B98A1E"
+        textos = "".join(
+            f'<div class="txt" style="border-left-color:{color_comp(comp, 2 if k else 0)}">'
+            f'<small style="color:{oscuro}">{t}</small>{_e(it[c])}</div>'
+            for k, (c, t) in enumerate([("bien", "Doing well"), ("mejorar", "To improve")]) if it.get(c))
+        cuerpo.append(f'<div class="item"><div class="fila">{chip_comp(comp)}'
+                      f'<span class="v">{ESCALA[v]} {puntos_calif(comp, v)}<b style="color:{oscuro}">{v}</b>'
+                      f'</span></div>{textos}</div>')
+    return (f'<div class="fb-anec"><div class="franja">{franja}</div>'
+            f'<div class="cab"><span class="av">{iniciales}</span><div><div class="quien">{_e(nombre(f["de"]))}</div>'
+            f'<div class="cuando">{_e(puesto(f["de"]))} · {trimestre_de(f["fecha"])} · {fecha_bonita(f["fecha"])}'
+            f'</div></div></div>{"".join(cuerpo)}</div>')
+
+
+def css_colores_competencias() -> str:
+    """Píldoras de competencias (st.pills): la seleccionada toma el degradado de su competencia,
+    y cada una lleva un puntito de su color."""
+    reglas = []
+    for k, comp in enumerate(COMPETENCIAS, start=1):
+        sel = (f'[data-testid="stButtonGroup"]:has(button[data-variant="pills"]) '
+               f'button[data-variant="pills"]:nth-of-type({k})')
+        reglas.append(f'{sel}::before {{ content:""; width:9px; height:9px; border-radius:50%; margin-right:8px;'
+                      f' background:{color_comp(comp, 1)}; display:inline-block; }}')
+        reglas.append(f'{sel}[aria-pressed="true"], {sel}[data-selected="true"] '
+                      f'{{ background:{grad_comp(comp)} !important; border-color:{color_comp(comp)} !important; }}')
+        reglas.append(f'{sel}[aria-pressed="true"]::before, {sel}[data-selected="true"]::before '
+                      f'{{ background:#FFFFFF; }}')
+        if comp in TEXTO_SOBRE:
+            reglas.append(f'{sel}[aria-pressed="true"] p, {sel}[data-selected="true"] p '
+                          f'{{ color:{TEXTO_SOBRE[comp]} !important; }}')
+    for i, comp in enumerate(COMPETENCIAS):
+        # Tarjeta de la competencia en Anecdote y fila en Career path: franja de su color a la izquierda
+        reglas.append(f'.st-key-compcab_{i} {{ box-shadow: inset 6px 0 0 {color_comp(comp)}; }}')
+        reglas.append(f'.st-key-icprow_{i} {{ box-shadow: inset 4px 0 0 {color_comp(comp, 1)}; padding-left:14px;'
+                      f' border-radius:4px; }}')
+    return "\n".join(reglas)
 ESCALA: dict[int, str] = {int(k): v for k, v in CONFIG["escala"].items()}
 ESCALA_DETALLE: dict[int, str] = {int(k): v for k, v in CONFIG.get("escala_detalle", {}).items()}
 PROGRESION: dict = json.loads((RAIZ / "progression.json").read_text(encoding="utf-8"))
@@ -148,6 +234,9 @@ button[data-variant="segmented_control"][aria-checked="true"] {{
 button[data-variant][data-selected="true"] p, button[data-variant][aria-pressed="true"] p,
 button[data-variant][aria-checked="true"] p {{ color:{P['blanco']} !important; }}
 
+/* Cuadros de texto sin la esquina para cambiar el tamaño (se ve más limpio) */
+textarea {{ resize: none !important; }}
+
 /* Etiquetas de los campos en negritas */
 [data-testid="stWidgetLabel"] p {{ font-weight:700; font-size:15px; color:{P['marino']}; }}
 
@@ -158,6 +247,7 @@ button[data-variant][aria-checked="true"] p {{ color:{P['blanco']} !important; }
 [class*="st-key-compcuerpo_"] {{ padding: 14px 22px 18px; }}
 .fb-comp-t {{ font-size:18px !important; font-weight:700; color:{P['marino']}; margin:0; }}
 .fb-comp-d {{ font-size:14px !important; color:{P['gris_texto']}; margin:3px 0 0; }}
+.fb-comp-q {{ font-size:16px !important; color:{P['marino']}; margin:6px 0 2px; line-height:1.35; }}
 [class*="st-key-bien_"] [data-testid="stWidgetLabel"] p {{ color:{VERDE_TXT} !important; }}
 [class*="st-key-mejorar_"] [data-testid="stWidgetLabel"] p {{ color:{CAFE_TXT} !important; }}
 
@@ -198,6 +288,28 @@ button[data-variant][aria-checked="true"] p {{ color:{P['blanco']} !important; }
 .fb-leyenda {{ font-size:13px; color:{P['gris_texto']}; margin-top:10px; }}
 .fb-leyenda i {{ display:inline-block; width:12px; height:3px; background:{P['naranja']}; vertical-align:middle;
     margin-right:6px; }}
+
+/* Competencias con color: píldora, puntitos y tarjetas de anécdota */
+.fb-cchip {{ display:inline-block; font-size:12px; font-weight:700; padding:3px 11px; border-radius:999px;
+    white-space:nowrap; letter-spacing:.2px; }}
+.fb-puntos {{ display:inline-flex; gap:4px; vertical-align:middle; }}
+.fb-puntos i {{ width:11px; height:11px; border-radius:50%; background:#E3E7EE; display:inline-block; }}
+.fb-anec {{ background:{P['blanco']}; border:1px solid #DFE4EC; border-radius:14px; overflow:hidden; height:100%; }}
+.fb-anec .franja {{ height:6px; display:flex; }}
+.fb-anec .franja span {{ flex:1; }}
+.fb-anec .cab {{ display:flex; align-items:center; gap:12px; padding:14px 18px 6px; }}
+.fb-anec .av {{ width:38px; height:38px; border-radius:50%; background:{P['marino']}; color:{P['blanco']};
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; flex:0 0 38px; }}
+.fb-anec .quien {{ font-weight:700; font-size:15px; line-height:1.2; }}
+.fb-anec .cuando {{ font-size:12px; color:{P['gris_texto']}; }}
+.fb-anec .item {{ padding:10px 18px 12px; border-top:1px solid #EEF1F5; }}
+.fb-anec .item:first-of-type {{ border-top:none; }}
+.fb-anec .fila {{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }}
+.fb-anec .v {{ font-size:12px; color:{P['gris_texto']}; display:flex; align-items:center; gap:8px; }}
+.fb-anec .v b {{ font-size:16px; }}
+.fb-anec .txt {{ font-size:14px; margin-top:8px; padding-left:10px; border-left:3px solid; line-height:1.45; }}
+.fb-anec .txt small {{ display:block; font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase;
+    margin-bottom:1px; }}
 
 /* Estrellitas de reconocimiento */
 .fb-estrellas {{ color:{P['amarillo']}; font-size:20px; letter-spacing:2px; white-space:nowrap; }}
@@ -257,7 +369,7 @@ button[data-variant][aria-checked="true"] p {{ color:{P['blanco']} !important; }
 
 def aplicar_estilo() -> None:
     npna.aplicar_estilo()
-    st.markdown(f"<style>{CSS_APP}</style>", unsafe_allow_html=True)
+    st.markdown(f"<style>{CSS_APP}\n{css_colores_competencias()}</style>", unsafe_allow_html=True)
 
 
 def html(s: str) -> None:
@@ -454,19 +566,23 @@ def rol_sugerido(puesto_txt: str) -> str:
 
 
 def rol_de(correo: str) -> str:
-    """Rol de la persona: el de su Career path si ya lo guardó; si no, el sugerido por su puesto."""
-    return almacen.leer_plan(correo).get("rol") or rol_sugerido(puesto(correo))
+    """Rol de la persona: el de su Career path si ya lo guardó; si no, el del directorio
+    (config.json) o, como último recurso, el sugerido por su puesto."""
+    return (almacen.leer_plan(correo).get("rol") or EMPLEADOS.get(correo, {}).get("rol")
+            or rol_sugerido(puesto(correo)))
 
 
 def familia_de(rol: str) -> str:
     return next(r["familia"] for r in PROGRESION["roles"] if r["rol"] == rol)
 
 
-def ayuda_valores(key: str) -> None:
+def ayuda_valores(key: str, intro: str = "") -> None:
     """Ícono "?": qué es cada competencia (Competencies & Behaviors Handbook),
     qué se observa para calificarla en el rol de la persona y la escala 1-5."""
     with st.popover("", icon=":material/help:", type="tertiary", key=key,
                     help="What does each competency mean and how is it rated?"):
+        if intro:
+            st.markdown(intro)
         familia = familia_de(rol_de(st.session_state.correo))
         comps = PROGRESION["familias"][familia]["competencias"]
         t_comp, t_escala = st.tabs(["Competencies", "Rating scale"])
@@ -485,14 +601,14 @@ def ayuda_valores(key: str) -> None:
                 st.markdown(f"**{v} · {ESCALA[v]}**  \n:gray[{ESCALA_DETALLE.get(v, '')}]")
 
 
-def titulo_con_ayuda(etiqueta: str, titulo: str, key: str) -> None:
+def titulo_con_ayuda(etiqueta: str, titulo: str, key: str, intro: str = "") -> None:
     """Etiqueta + título de tarjeta con el ícono "?" de valores a la derecha."""
     a, b = st.columns([12, 1], vertical_alignment="top")
     with a:
         eti = f'<div class="fb-etiqueta">{etiqueta}</div>' if etiqueta else ""
         html(f'{eti}<p class="fb-titulo chico">{titulo}</p>')
     with b:
-        ayuda_valores(key)
+        ayuda_valores(key, intro)
 
 
 # ---------------------------------------------------------------------------
@@ -574,24 +690,34 @@ def grafica_competencias(anecdotas: list[dict], key: str):
     pista = alt.Chart(prom).mark_bar(cornerRadius=11, height=22, color="#E9EDF3").encode(
         y=y, x=alt.X("base:Q", scale=x_esc, axis=eje_x), x2="fin:Q",
         tooltip=[alt.Tooltip("competencia:N", title="Competency"), alt.Tooltip("ratings:N", title="Ratings")])
-    barra = alt.Chart(prom).transform_filter("datum.n > 0").mark_bar(
-        cornerRadius=11, height=22, color=P["marino"]).encode(
-        y=y, x=alt.X("base:Q", scale=x_esc, axis=eje_x), x2="promedio:Q",
-        tooltip=[alt.Tooltip("competencia:N", title="Competency"),
-                 alt.Tooltip("promedio:Q", title="Average", format=".1f"),
-                 alt.Tooltip("ratings:N", title="Ratings")])
+    # Una capa por competencia para que cada barra lleve su propio degradado
+    barras = []
+    for comp in COMPETENCIAS:
+        c = COLOR_COMP.get(comp, [P["marino"]] * 3)
+        degradado = alt.Gradient(gradient="linear", x1=0, x2=1, y1=0, y2=0,
+                                 stops=[alt.GradientStop(color=c[0], offset=0),
+                                        alt.GradientStop(color=c[1], offset=0.55),
+                                        alt.GradientStop(color=c[2], offset=1)])
+        barras.append(alt.Chart(prom).transform_filter(
+            f"datum.n > 0 && datum.competencia == {comp!r}").mark_bar(
+            cornerRadius=11, height=22, color=degradado).encode(
+            y=y, x=alt.X("base:Q", scale=x_esc, axis=eje_x), x2="promedio:Q",
+            tooltip=[alt.Tooltip("competencia:N", title="Competency"),
+                     alt.Tooltip("promedio:Q", title="Average", format=".1f"),
+                     alt.Tooltip("ratings:N", title="Ratings")]))
     meta = alt.Chart(pd.DataFrame({"x": [3]})).mark_rule(
-        color=P["naranja"], strokeDash=[4, 3], strokeWidth=2).encode(x=alt.X("x:Q", scale=x_esc))
+        color=P["marino"], strokeDash=[4, 3], strokeWidth=1.5, opacity=0.6).encode(x=alt.X("x:Q", scale=x_esc))
     valor = alt.Chart(prom).mark_text(align="right", fontSize=20, fontWeight="bold", dx=0).encode(
         y=y, x=alt.datum(5.45), text="etiqueta:N", color=alt.Color("color:N", scale=None))
-    capas = [pista, barra, meta, valor]
+    capas = [pista, *barras, meta, valor]
 
     if not cal.empty:
         sel = alt.selection_point(name="calificacion", fields=["id"], on="click")
         puntos = alt.Chart(cal).mark_circle(size=190, stroke=P["blanco"], strokeWidth=1.5).encode(
             y=y, x=alt.X("x:Q", scale=x_esc),
-            color=alt.value(P["naranja"]),
-            opacity=alt.condition(sel, alt.value(0.6), alt.value(0.25)),
+            color=alt.Color("competencia:N", legend=None,
+                            scale=alt.Scale(domain=COMPETENCIAS, range=[color_comp(c) for c in COMPETENCIAS])),
+            opacity=alt.condition(sel, alt.value(0.75), alt.value(0.3)),
             tooltip=[alt.Tooltip("valor:N", title="Rating"), alt.Tooltip("periodo:N", title="Period"),
                      alt.Tooltip("fecha:N", title="Date"), alt.Tooltip("de:N", title="From"),
                      alt.Tooltip("competencia:N", title="Competency"),
