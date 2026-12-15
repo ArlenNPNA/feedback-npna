@@ -26,7 +26,10 @@ CONFIG = json.loads((RAIZ / "config.json").read_text(encoding="utf-8"))
 COMPETENCIAS: list[str] = [c["nombre"] for c in CONFIG["competencias"]]
 DESCRIPCION: dict[str, str] = {c["nombre"]: c["descripcion"] for c in CONFIG["competencias"]}
 ESCALA: dict[int, str] = {int(k): v for k, v in CONFIG["escala"].items()}
+ESCALA_DETALLE: dict[int, str] = {int(k): v for k, v in CONFIG.get("escala_detalle", {}).items()}
+PROGRESION: dict = json.loads((RAIZ / "progression.json").read_text(encoding="utf-8"))
 TIPOS: dict[str, dict] = CONFIG["tipos"]
+TIPOS_SOLICITUD = ["anecdote", "quarterly"]   # Recognition es espontáneo: no se pide
 PREGUNTAS_Q: list[dict] = CONFIG["preguntas_quarterly"]
 EMPLEADOS: dict[str, dict] = {e["correo"]: e for e in CONFIG["empleados"]}
 DOMINIO = CONFIG.get("dominio_permitido", "").lower().lstrip("@")
@@ -42,6 +45,7 @@ PAGINAS = {
     "dar": "paginas/dar_feedback.py",
     "pedir": "paginas/pedir_feedback.py",
     "resultados": "paginas/mis_resultados.py",
+    "carrera": "paginas/carrera.py",
 }
 
 
@@ -167,7 +171,6 @@ button[data-variant][aria-checked="true"] p {{ color:{P['blanco']} !important; }
     display:flex; align-items:center; justify-content:center; font-weight:700; margin-bottom:10px; }}
 .fb-tipo-t {{ font-size:20px !important; font-weight:700; margin:0 0 4px; }}
 .fb-tipo-d {{ font-size:15px !important; color:{P['gris_texto']}; margin:0 0 6px; min-height:44px; }}
-.fb-tipo-c {{ font-size:13px !important; color:{P['gris_texto']}; font-style:italic; margin:0 0 4px; min-height:36px; }}
 
 /* Filas de listas (solicitudes, feedback recibido) */
 .fb-fila {{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0;
@@ -301,7 +304,7 @@ def circulo_calif(valor: float | None) -> str:
 # ---------------------------------------------------------------------------
 def barra_superior(actual: str) -> None:
     with st.container(key="barra"):
-        izq, der = st.columns([1.1, 2.4], vertical_alignment="center")
+        izq, der = st.columns([0.9, 2.9], vertical_alignment="center")
         with izq:
             html(f'<div class="fb-marca">{npna.logo_npna(30)}<span class="sep"></span>'
                  f'<span class="t">Feedback</span></div>')
@@ -309,8 +312,8 @@ def barra_superior(actual: str) -> None:
             pendientes = len(solicitudes_para(st.session_state.correo))
             ligas = [("inicio", "Home"), ("dar", "Give feedback"),
                      ("pedir", f"Requests ({pendientes})" if pendientes else "Requests"),
-                     ("resultados", "My results")]
-            cols = st.columns([0.8, 1.25, 1.15, 1.1, 0.4], vertical_alignment="center", gap="small")
+                     ("resultados", "My results"), ("carrera", "Career path")]
+            cols = st.columns([0.75, 1.2, 1.1, 1.05, 1.1, 0.4], vertical_alignment="center", gap="small")
             for col, (clave, texto) in zip(cols, ligas):
                 with col, st.container(key=f"nav_{'on_' if clave == actual else ''}{clave}"):
                     st.page_link(PAGINAS[clave], label=texto)
@@ -367,7 +370,9 @@ def ir_a_dar_feedback(tipo: str, para: str | None = None, solicitud: dict | None
 # ---------------------------------------------------------------------------
 def solicitudes_para(correo: str) -> list[dict]:
     datos = almacen.cargar()
-    return [s for s in datos["solicitudes"] if s["para"] == correo and s["estado"] == "pendiente"]
+    # Solo Anecdote y Quarterly se piden; Recognition no lleva solicitudes.
+    return [s for s in datos["solicitudes"] if s["para"] == correo and s["estado"] == "pendiente"
+            and s["tipo"] in TIPOS_SOLICITUD]
 
 
 def recibido(correo: str, tipo: str | None = None) -> list[dict]:

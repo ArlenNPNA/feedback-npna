@@ -20,6 +20,15 @@
     "5": "Well above expectations"
   },
 
+  "_nota_escala": "Qué significa cada valor, comparado con lo que el Progression Framework espera del rol y nivel de la persona.",
+  "escala_detalle": {
+    "1": "Rarely shows the behaviors the Progression Framework expects for their role and level. Needs close guidance.",
+    "2": "Shows some of the expected behaviors, but not consistently. Still needs frequent guidance or rework.",
+    "3": "Consistently shows the behaviors expected for their role and level.",
+    "4": "Goes beyond the role's expectations and already shows behaviors of the next level (Growth Test).",
+    "5": "Consistently operates at the next level. A clear example for others."
+  },
+
   "tipos": {
     "recognition": {
       "nombre": "Recognition",

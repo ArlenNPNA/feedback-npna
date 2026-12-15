@@ -1,0 +1,203 @@
+{
+  "_nota": "Tomado de los decks 'NPNA Progression Framework | Roles & Career Path' e 'Individual Career Path'. Edita aquí si cambia el framework.",
+
+  "niveles": [
+    {"nivel": "Level 1", "verbos": ["Learns", "Executes", "Receives guidance", "Solves defined problems", "Contributes", "Supports success"]},
+    {"nivel": "Level 2", "verbos": ["Applies", "Owns", "Works independently", "Solves ambiguous problems", "Influences", "Creates success"]},
+    {"nivel": "Level 3", "verbos": ["Improves", "Leads", "Guides others", "Frames problems", "Drives", "Enables success"]}
+  ],
+  "regla_niveles": "For every role, 3 maturity levels are considered. Minimum tenure: 2 years per position.",
+
+  "familias": {
+    "Intern": {
+      "resumen": "From onboarding to Associate progression: learn the Nepanoa way of working and bring a growth mindset.",
+      "competencias": {
+        "Passion for Client Service": ["Shows curiosity about the client and treats every interaction professionally.", "Asks questions about the client's business and industry", "Approaches every task with energy and care", "Communicates professionally in every interaction"],
+        "Leadership": ["Builds the professional habits that make them dependable.", "Listens actively to NPNA leaders and team members", "Seeks and applies constructive feedback", "Shows initiative by volunteering for additional responsibilities"],
+        "Agility": ["Learns quickly and stays positive when plans change.", "Picks up new topics and tools fast", "Adjusts to scope or priority changes without losing momentum", "Gives respectful, constructive feedback to peers"],
+        "NPNA Development": ["Invests in their own learning and represents NPNA well.", "Completes trainings and development programs", "Supports research, insights and internal projects", "Represents NPNA professionally, including at university events"],
+        "Business Acumen": ["Understands the project's context and NPNA's role in it.", "Asks questions to better understand the client's industry", "Explains how the project fits the client's strategy", "Learns how NPNA teams are structured and operate"],
+        "Technical Capabilities": ["Produces accurate work with NPNA's core tools.", "Delivers accurate, complete work in Google Workspace", "Takes detailed and structured notes during every meeting", "Applies the basics of NPNA's Transformation Lifecycle"]
+      }
+    },
+    "Associate": {
+      "resumen": "Learning to become an NPNA professional. Conducts research and analysis on the assigned project to help accomplish the client's goals.",
+      "competencias": {
+        "Passion for Client Service": ["Is a professional, energetic presence the client can count on.", "Learns the client's business and responds to requests promptly", "Sustains energy and interest from kickoff to close", "Is professional in every interaction with the client (language, level of energy, timing, follow-ups)"],
+        "Leadership": ["Is a reliable teammate who lifts the team's output.", "Seeks and gives constructive feedback throughout the project", "Helps teammates with workload, research and presentations", "Meets NPNA standards: camera on, on time, committed"],
+        "Agility": ["Adapts quickly and builds relationships based on respect.", "Masters new topics quickly and with curiosity", "Responds positively to changes in scope or deliverables", "Gives feedback regardless of role and welcomes it on areas of opportunity"],
+        "NPNA Development": ["Contributes to the firm beyond their own project.", "Completes the training each project requires", "Keeps project documents and folders organized for reuse", "Supports recruiting through referrals, events and university ties"],
+        "Business Acumen": ["Understands the project's objective and the client's industry.", "Asks the right questions about the client's industry", "Explains the project objective and NPNA's role in the client's strategy", "Knows how an NPNA team is formed and the roles within it"],
+        "Technical Capabilities": ["Delivers clean work and keeps improving how it gets done.", "Masters Google Workspace and is eager to adopt new tools, including AI, that help the team", "Delivers clean internal and client deliverables, correcting own mistakes", "Understands each stage of NPNA's Transformation Lifecycle"]
+      }
+    },
+    "Sr. Associate": {
+      "resumen": "Cultivating leadership skills. Leads the day-to-day activities of a project, focuses on error-free deliverables and develops true professional leadership skills.",
+      "competencias": {
+        "Passion for Client Service": ["Becomes a trusted counterpart who makes the client's job easier.", "Proposes feasible, diverse solutions within scope", "Asks insightful questions and follows up on client requests", "Spots additional ways NPNA can help and raises them internally"],
+        "Leadership": ["Develops others and understands their impact on the team.", "Teaches others through the work by reviewing deliverables and results", "Knows own strengths and gaps, and acts on them", "Voices a different view to leaders constructively and seeks feedback"],
+        "Agility": ["Stays resilient and helps others navigate change.", "Remains steady and positive through project changes", "Shares past experiences that help others adapt", "Gives candid, respectful feedback, and welcomes all types of feedback"],
+        "NPNA Development": ["Raises the firm's standards and shares what works.", "Creates training materials and develops teammates during engagements", "Ensures documents, tools and templates meet NPNA standards and are available firm-wide", "Participates and represents positively in recruiting and connects with other teams to share best practices"],
+        "Business Acumen": ["Sees the bigger picture beyond their own project.", "Links industry shifts and NPNA's wider work to the client's strategy", "Researches the client's industry and key players", "Spots future business opportunities for the client and for NPNA"],
+        "Technical Capabilities": ["Owns the quality of their work and the workstream's next steps.", "Quickly adopts project tools (e.g., Visio, Smartsheet) and derives conclusions and insights from research", "Delivers clean work and concise communications", "Masters the Transformation Lifecycle and can design a project's stages"]
+      }
+    },
+    "Manager": {
+      "resumen": "Leads projects from beginning to end, builds rapport with the client and identifies future opportunities. Develops teammates and gets the best out of the team.",
+      "competencias": {
+        "Passion for Client Service": ["Anticipates client needs and designs solutions that add value.", "Understands client needs and proactively designs and executes solutions", "Anticipates issues and risks based on experience", "Identifies follow-on opportunities and presents them to the client"],
+        "Leadership": ["Leads by example and builds a team that trusts them.", "Sets clear expectations and adapts workload to individual needs", "Coaches each person on their strengths and areas of opportunity", "Addresses team issues directly and encourages dissent to reach better outcomes"],
+        "Agility": ["Champions change and redirects the team quickly.", "Identifies when a project needs a different course of direction, plans for it, and executes it quickly", "Stays composed under pressure and reacts quickly to client needs", "Eagerly seeks feedback to identify change opportunities"],
+        "NPNA Development": ["Thinks about the firm, not only their project.", "Delivers training and shares tools, templates and insights across teams", "Leads recruiting and builds university relationships", "Contributes to marketing materials, white papers and pursuits of projects"],
+        "Business Acumen": ["Understands how the client and NPNA create value.", "Knows the client's business model, competitors and differentiators", "Manages the budget to protect project profitability and understands how NPNA operates, generates value and revenue", "Standardizes solutions that can serve other clients in the industry"],
+        "Technical Capabilities": ["Sets the standard for what good looks like.", "Provides strategic guidance and ensures the team's work is clean and client-ready", "Uses project management tools to keep the team's work organized and visible", "Uses the Transformation Lifecycle as a sales and delivery tool"]
+      }
+    },
+    "Sr. Manager": {
+      "resumen": "Leads a firm's practice from sales, trends, projects, team members and client relationship to generate revenue and develop the firm.",
+      "competencias": {
+        "Passion for Client Service": ["Delivers consistent quality across several clients and pushes the team to do more.", "Serves multiple clients with the same energy and commitment", "Builds trust by delivering on agreed services", "Applies learnings from other NPNA projects to every engagement"],
+        "Leadership": ["Leads a practice and creates growth for everyone in it.", "Manages several teams at the same level of quality", "Provides growth opportunities and acts when conduct is not appropriate", "Owns project outcomes and learns from mistakes"],
+        "Agility": ["Protects the firm and the client when conditions change.", "Mitigates the impact of scope, requirement and timeline changes", "Detects team risks (knowledge gaps, tools, turnover) and acts early", "Seeks feedback from clients and teammates with humility"],
+        "NPNA Development": ["Builds the practice and the firm's reputation.", "Becomes the subject matter expert on a service", "Leads pursuits and builds an external network of clients and prospects", "Leads marketing materials and proposes strategic investments for NPNA"],
+        "Business Acumen": ["Brings an informed view of the market and the client's future.", "Understands the client's drivers, challenges, competitors and industry", "Knows NPNA's competitors, value proposition and fees", "Replicates successful projects across clients and seeks profitability in each"],
+        "Technical Capabilities": ["Masters the practice's methods and keeps quality at the highest level.", "Masters the tools and processes of the practice", "Evolves the practice's methodology with each project", "Invests time developing the team in tools and methods"]
+      }
+    },
+    "Director": {
+      "resumen": "Leads the firm's growth, its client partnerships and its next generation of leaders.",
+      "competencias": {
+        "Passion for Client Service": ["Becomes a true business partner who grows NPNA's footprint with each client.", "Delivers agreed services at the highest standard and respects agreed fees", "Builds relationships beyond the project, focused on the client's business", "Introduces clients to opportunities and partnerships that help them grow"],
+        "Leadership": ["Develops the firm's future leaders and owns every outcome.", "Mentors future leaders and makes fair, objective people decisions", "Is ultimately accountable for each project and the firm's financial stability", "Cares for every teammate's wellbeing and ensures teams have what they need"],
+        "Agility": ["Anticipates market shifts and moves the firm ahead of them.", "Adapts NPNA's service offering to competitor and industry trends", "Anticipates risks and corrects team mistakes promptly", "Seeks client feedback and adapts for the firm's best result"],
+        "NPNA Development": ["Shapes the firm's direction and represents it in the community.", "Sets the firm's priorities across sales, projects, people, and leads a practice/service", "Ensures every project meets NPNA's standards and shapes the firm's operation", "Represents NPNA with integrity as a recognized voice and community leader"],
+        "Business Acumen": ["Connects the dots and guides the client toward its future.", "Presents strategic solutions tied to the client's future and makes valuable introductions", "Masters the business functions: HR, operations, finance and technology", "Drives profitability from budgeting to execution"],
+        "Technical Capabilities": ["Provides strategic leadership that makes every project efficient.", "Explains to the client the strategic intent behind each activity", "Leverages past learnings, tools and methods to accelerate future work", "Owns the quality of the team's work at every level"]
+      }
+    }
+  },
+
+  "roles": [
+    {"rol": "Intern", "familia": "Intern",
+     "foco": "Learn tasks, firm standards, tools and consulting fundamentals, and support the team's success.",
+     "areas": {"Growth path": ["Learns tasks → executes tasks → improves task execution", "Learns firm standards → applies them → models them", "Receives instruction → asks only when needed → anticipates next steps", "Receives feedback → applies it → seeks it proactively"]},
+     "listo": "Can contribute to project execution and demonstrate Associate-level professionalism.",
+     "medicion": ""},
+    {"rol": "Associate I", "familia": "Associate",
+     "foco": "Learn how NPNA works and become someone the team relies on for accurate, on-time work.",
+     "areas": {
+       "Ownership & Delivery": ["Delivers assigned tasks on time and client-ready", "Prioritizes work that moves project objectives forward", "Arrives on time and prepared"],
+       "Problem Solving & Insight": ["Uses a structured approach before answering", "Flags risks and deviations from objectives early", "Documents what they learn"],
+       "Client Impact": ["Understands the project objectives and how your task contributes", "Interacts with clients professionally"],
+       "Team & Firm": ["Adds value to team deliverables, beyond your own piece", "Shares relevant insights and gives timely feedback"]},
+     "listo": "You deliver with limited rework, apply feedback the first time, and can be handed a full deliverable.",
+     "medicion": "Rework rate on your assigned tasks; on-time delivery against agreed deadlines."},
+    {"rol": "Associate II", "familia": "Associate",
+     "foco": "Own complete deliverables end to end and turn analysis into recommendations.",
+     "areas": {
+       "Ownership & Delivery": ["Owns complete tracks without being constantly reminded or asked", "Communicates progress and blockers proactively"],
+       "Problem Solving & Insight": ["Produces recommendations, not just analysis", "Supports every recommendation with data and evidence", "Improves templates instead of copying them"],
+       "Client Impact": ["Understands the client's operating model and industry", "Anticipates information needs before they are requested"],
+       "Team & Firm": ["Leverages prior projects and AI tools to be efficient", "Brings a point of view to team discussions"]},
+     "listo": "You solve problems independently, influence discussions, and guide others through execution.",
+     "medicion": "At least 85% of your deliverables need no major rework after Manager review; open items closed without reminders."},
+    {"rol": "Associate III", "familia": "Associate",
+     "foco": "Coordinate parts of the project, review others' work, and start guiding junior teammates.",
+     "areas": {
+       "Ownership & Delivery": ["Coordinates portions of project execution", "Reviews work before it reaches the Manager", "Structures analysis and full tracks without guidance"],
+       "Problem Solving & Insight": ["Connects findings to business outcomes", "Challenges assumptions respectfully, with evidence", "Anticipates risks and proposes better ways of working"],
+       "Client Impact": ["Manages portions of client interactions", "Defends your work with facts"],
+       "Team & Firm": ["Coaches junior teammates", "Leads internal working sessions", "Contributes to proposals and firm initiatives"]},
+     "listo": "You are the go-to resource for Associates and Interns and fully accountable for every section you own.",
+     "medicion": "Your recommendations are adopted by the client; share of reviewed work reaching the Manager without major corrections."},
+    {"rol": "Sr. Associate I", "familia": "Sr. Associate",
+     "foco": "Lead a workstream end to end, including its people and its day-to-day client contact.",
+     "areas": {
+       "Ownership & Delivery": ["Owns the client outcomes of your workstream", "Creates accountability within the workstream", "Keeps project documentation organized"],
+       "Problem Solving & Insight": ["Identifies root causes and their strategic implications"],
+       "Client Impact": ["Manages day-to-day client interactions independently", "Understands the client's business model and strategy"],
+       "Team & Firm": ["Serves as the go-to resource for Associates and Interns", "Improves team performance through coaching", "Shows self-awareness and emotional intelligence"]},
+     "listo": "You consistently lead a workstream and coach others without the Manager stepping in.",
+     "medicion": "Workstream delivered on time and at quality; client action items closed; visible progress of the juniors you coach."},
+    {"rol": "Sr. Associate II", "familia": "Sr. Associate",
+     "foco": "Become a trusted voice for the client and solve complex problems independently.",
+     "areas": {
+       "Ownership & Delivery": ["Owns client outcomes beyond your assigned deliverables", "Reviews work products before leadership review", "Balances quality, speed and practicality"],
+       "Problem Solving & Insight": ["Solves complex problems independently", "Ties recommendations to operational, financial and strategic outcomes"],
+       "Client Impact": ["Serves as a trusted point of contact for parts of the engagement", "Anticipates client questions, risks and opportunities"],
+       "Team & Firm": ["Coordinates multiple workstreams", "Strengthens NPNA capabilities and culture"]},
+     "listo": "You coordinate multiple workstreams and visibly influence client decisions.",
+     "medicion": "Clients seek you out directly; recommendations accepted; work reaching leadership needs direction, not corrections."},
+    {"rol": "Sr. Associate III", "familia": "Sr. Associate",
+     "foco": "Operate as the Manager's second-in-command and show you can run a project.",
+     "areas": {
+       "Ownership & Delivery": ["Delegates full tracks to junior teammates", "Directs major portions of the engagement with minimal oversight", "Makes decisions under ambiguity"],
+       "Problem Solving & Insight": ["Produces strategic recommendations", "Creates reusable tools and methodologies"],
+       "Client Impact": ["Influences client thinking through expertise"],
+       "Team & Firm": ["Coaches Associates and Interns through execution", "Drives accountability across the team and gives proactive feedback to junior teammates"]},
+     "listo": "You act as second-in-command, could run the project if the Manager were unavailable, and have a clear expertise branch.",
+     "medicion": "Project runs smoothly when the Manager is unavailable; juniors you coach progress; your tools are reused by other teams."},
+    {"rol": "Manager I", "familia": "Manager",
+     "foco": "Lead projects end to end, owning the client relationship, the team and the economics.",
+     "areas": {
+       "Engagement Delivery": ["Leads the team with clear expectations and accountability", "Owns client satisfaction and outcomes", "Manages project budget and profitability"],
+       "Client & Growth": ["Owns the client relationship across the engagement lifecycle", "Expands the value NPNA delivers to existing clients", "Leads business development, proposals and account growth"],
+       "People": ["Develops Associates and Sr. Associates through coaching", "Creates opportunities for people to grow", "Builds trust and recognizes high-potential talent"],
+       "Firm & Practice": ["Improves delivery methods", "Creates delivery methodologies", "Leads tools, templates and marketing materials"]},
+     "listo": "You consistently lead engagements and develop your teams.",
+     "medicion": "Projects delivered within budget and timeline; client satisfaction; development feedback from your team."},
+    {"rol": "Manager II", "familia": "Manager",
+     "foco": "Lead several or more complex engagements and grow the value NPNA delivers to each client.",
+     "areas": {
+       "Engagement Delivery": ["Leads multiple projects or complex engagements at once"],
+       "Client & Growth": ["Maintains long-term client relationships", "Owns proposal strategy, solution design and pursuits"],
+       "People": ["Adapts leadership style to individual and team needs", "Acts promptly when conduct is not appropriate", "Cares about the integral wellbeing of every teammate"],
+       "Firm & Practice": ["Shapes direction through strategic insight", "Scales delivery excellence"]},
+     "listo": "You grow client relationships and contribute commercially.",
+     "medicion": "Follow-on work and proposals generated; engagement profitability; Sr. Associates developed toward Manager."},
+    {"rol": "Manager III", "familia": "Manager",
+     "foco": "Lead high-visibility work and consistently bring valuable pipeline to the firm.",
+     "areas": {
+       "Engagement Delivery": ["Leads highly complex engagements with significant visibility", "Balances client value, profitability, talent and delivery"],
+       "Client & Growth": ["Consistently contributes valuable pipeline to the firm", "Becomes a true business partner beyond the project"],
+       "People": ["Develops Managers, Sr. Associates and Associates", "Develops future Managers"],
+       "Firm & Practice": ["Becomes the firm's subject matter expert on a service", "Proposes strategically coherent investments for NPNA"]},
+     "listo": "You consistently bring valuable pipeline and influence the growth of a practice.",
+     "medicion": "Pipeline contributed consistently; portfolio profitability; Managers and Sr. Associates developed."},
+    {"rol": "Sr. Manager", "familia": "Sr. Manager",
+     "foco": "Lead a practice end to end and prove you can consistently bring significant revenue to the firm.",
+     "areas": {
+       "Practice & Revenue": ["Leads a practice: sales, trends, projects, team and profitability", "Generates leads and manages the sales process"],
+       "Firm Building": ["Becomes the firm's subject matter expert on a service", "Leads tools, templates and marketing materials", "Proposes strategically coherent investments for NPNA"]},
+     "listo": "You consistently bring significant revenue to the firm and prove it over time.",
+     "medicion": "Revenue generated (new and expanded clients); practice profitability; pipeline conversion; Managers developed."},
+    {"rol": "Director", "familia": "Director",
+     "foco": "Lead the firm's growth, its client partnerships and its next generation of leaders.",
+     "areas": {
+       "Firm & Revenue": ["Consistently brings significant revenue to the firm", "Is the ultimate owner of every project's outcome"],
+       "Market & Firm Direction": ["Is a recognized thought leader in an industry or service", "Adapts NPNA's service offering to market and competitor trends"]},
+     "listo": "",
+     "medicion": "Revenue brought to the firm year over year; firm and practice profitability; client footprint growth; leaders developed."}
+  ],
+
+  "sesion": {
+    "objetivo": "Engage in a meaningful, open, and productive conversation to establish an action plan and goals for advancing your professional development.",
+    "preparacion": [
+      "Start your Self Assessment before the meeting: where your career is today, what you want to achieve and where you want to go.",
+      "Keep in mind how the NPNA Competencies relate to your Self Assessment.",
+      "Schedule a 30-minute session with your leader and share this plan with them.",
+      "Keep the Competencies & Behaviors Handbook within reach if you want a more in-depth view."
+    ],
+    "agenda": [
+      "Recognize the objective of the session.",
+      "Go through the Self Assessment to talk about your current status.",
+      "Compare the current state with the Competencies required to advance in your career path.",
+      "Formulate together at least 3 SMART goals.",
+      "Leave the door open for future touch bases to discuss progress.",
+      "Share the conclusions and goals with Human Resources, who will schedule a follow-up on next steps."
+    ],
+    "smart": "SMART stands for Specific, Measurable, Achievable, Relevant and Time-bound. Include at least 1 professional goal and 1 personal goal.",
+    "ejemplo_smart": "Enhance proficiency in Excel by completing an advanced online course and applying the skills within my department in the next three months.",
+    "como": ["On the job experience", "Formal course or seminar", "Informal course or self-study", "Coaching or mentoring", "Other"]
+  }
+}
