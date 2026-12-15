@@ -27,14 +27,14 @@ COMPETENCIAS: list[str] = [c["nombre"] for c in CONFIG["competencias"]]
 DESCRIPCION: dict[str, str] = {c["nombre"]: c["descripcion"] for c in CONFIG["competencias"]}
 PREGUNTA: dict[str, str] = {c["nombre"]: c.get("pregunta", "") for c in CONFIG["competencias"]}
 
-# Color de cada competencia (gráfica de valores NPNA): degradado de oscuro a claro
+# Color de cada competencia (slide de valores NPNA): [oscuro, medio, brillante]; el brillante es el oficial
 COLOR_COMP: dict[str, list[str]] = {
-    "Passion for Client Service": ["#882925", "#AD2F2A", "#D23630"],
-    "NPNA Development": ["#BD4F31", "#DA7D45", "#EA9D50"],
-    "Leadership": ["#F3B64E", "#F4BD4A", "#F5C447"],
-    "Agility": ["#336E3C", "#4B843D", "#85B049"],
-    "Business Acumen": ["#274473", "#2E5789", "#366AA0"],
-    "Technical Capabilities": ["#6294AF", "#7AA6C3", "#8BB3D0"],
+    "Passion for Client Service": ["#A3141A", "#CC1820", "#ED1C24"],
+    "NPNA Development": ["#E8741E", "#F59231", "#FFAB40"],
+    "Leadership": ["#F2A900", "#F9BC03", "#FFCB05"],
+    "Agility": ["#4F8A2C", "#71AB36", "#8DC63F"],
+    "Business Acumen": ["#1C3B6B", "#1D5C92", "#1E77B1"],
+    "Technical Capabilities": ["#1F5E72", "#287189", "#30819B"],
 }
 TEXTO_SOBRE: dict[str, str] = {"Leadership": "#14214A"}   # texto oscuro sobre el amarillo
 
@@ -77,7 +77,7 @@ def tarjeta_anecdota(f: dict, solo: str | None = None) -> str:
         comp, v = it["competencia"], it["calificacion"]
         oscuro = color_comp(comp) if comp not in TEXTO_SOBRE else "#B98A1E"
         textos = "".join(
-            f'<div class="txt" style="border-left-color:{color_comp(comp, 2 if k else 0)}">'
+            f'<div class="txt" style="border-left-color:{color_comp(comp, 0 if k else 2)}">'
             f'<small style="color:{oscuro}">{t}</small>{_e(it[c])}</div>'
             for k, (c, t) in enumerate([("bien", "Doing well"), ("mejorar", "To improve")]) if it.get(c))
         cuerpo.append(f'<div class="item"><div class="fila">{chip_comp(comp)}'
@@ -293,7 +293,7 @@ textarea {{ resize: none !important; }}
 .fb-cchip {{ display:inline-block; font-size:12px; font-weight:700; padding:3px 11px; border-radius:999px;
     white-space:nowrap; letter-spacing:.2px; }}
 .fb-puntos {{ display:inline-flex; gap:4px; vertical-align:middle; }}
-.fb-puntos i {{ width:11px; height:11px; border-radius:50%; background:#E3E7EE; display:inline-block; }}
+.fb-puntos i {{ width:11px; height:11px; min-width:11px; flex:0 0 11px; aspect-ratio:1/1; border-radius:50%; background:#E3E7EE; display:inline-block; }}
 .fb-anec {{ background:{P['blanco']}; border:1px solid #DFE4EC; border-radius:14px; overflow:hidden; height:100%; }}
 .fb-anec .franja {{ height:6px; display:flex; }}
 .fb-anec .franja span {{ flex:1; }}

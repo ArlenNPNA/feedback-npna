@@ -5,11 +5,11 @@
 
   "competencias": [
     {"nombre": "Passion for Client Service", "descripcion": "Builds a relationship with our clients based on trust, accompanying their transformation endeavors and providing an unrivaled collaborative experience.", "pregunta": "How does {n} build trust with the client and make their work easier?"},
-    {"nombre": "Business Acumen", "descripcion": "Deep understanding of the client, the factors impacting their business, and the industry it operates in.", "pregunta": "How well does {n} understand the client, its business and its industry?"},
+    {"nombre": "NPNA Development", "descripcion": "Participates, develops, and leads activities, trainings and initiatives to execute NPNA's strategy and drive personal growth.", "pregunta": "How does {n} help NPNA grow through trainings, initiatives and culture?"},
     {"nombre": "Leadership", "descripcion": "Develops self as a leader who serves, develops, and empowers others to become the best professional they can be by guiding with a clear vision and empathy towards others.", "pregunta": "How does {n} serve, develop and empower the people around them?"},
     {"nombre": "Agility", "descripcion": "Assesses and changes course quickly by adapting to new situations with a positive attitude and maintaining focus on what is best for the client.", "pregunta": "How does {n} adapt when plans change, keeping a positive attitude and the client first?"},
-    {"nombre": "Technical Capabilities", "descripcion": "Understanding of the tools required to perform a project and the appropriate knowledge to be an advisor of value to the client.", "pregunta": "How well does {n} master the tools and knowledge the project needs?"},
-    {"nombre": "NPNA Development", "descripcion": "Participates, develops, and leads activities, trainings and initiatives to execute NPNA's strategy and drive personal growth.", "pregunta": "How does {n} help NPNA grow through trainings, initiatives and culture?"}
+    {"nombre": "Business Acumen", "descripcion": "Deep understanding of the client, the factors impacting their business, and the industry it operates in.", "pregunta": "How well does {n} understand the client, its business and its industry?"},
+    {"nombre": "Technical Capabilities", "descripcion": "Understanding of the tools required to perform a project and the appropriate knowledge to be an advisor of value to the client.", "pregunta": "How well does {n} master the tools and knowledge the project needs?"}
   ],
 
   "escala": {
