@@ -65,12 +65,12 @@ def puntos_calif(comp: str, valor: int) -> str:
 
 
 def tarjeta_anecdota(f: dict, solo: str | None = None) -> str:
-    """Tarjeta visual de una anécdota: franja con los colores de sus competencias, quién y cuándo,
+    """Tarjeta visual de una anécdota: franja azul marino, quién y cuándo,
     y por competencia su píldora de color, sus puntitos 1-5 y lo que escribieron.
     Con solo=competencia muestra únicamente esa."""
     from html import escape as _e
     items = [it for it in f.get("items", []) if solo is None or it["competencia"] == solo]
-    franja = "".join(f'<span style="background:{grad_comp(it["competencia"])}"></span>' for it in items)
+    franja = f'<span style="background:{P["marino"]}"></span>'  # franja superior siempre azul marino
     iniciales = "".join(x[0] for x in nombre(f["de"]).split()[:2]).upper()
     cuerpo = []
     for it in items:
