@@ -75,13 +75,12 @@ def tarjeta_anecdota(f: dict, solo: str | None = None) -> str:
     cuerpo = []
     for it in items:
         comp, v = it["competencia"], it["calificacion"]
-        oscuro = color_comp(comp) if comp not in TEXTO_SOBRE else "#B98A1E"
         textos = "".join(
-            f'<div class="txt" style="border-left-color:{color_comp(comp, 0 if k else 2)}">'
-            f'<small style="color:{oscuro}">{t}</small>{_e(it[c])}</div>'
+            f'<div class="txt" style="border-left-color:{P["marino"]}">'
+            f'<small style="color:{P["marino"]}">{t}</small>{_e(it[c])}</div>'
             for k, (c, t) in enumerate([("bien", "Doing well"), ("mejorar", "To improve")]) if it.get(c))
         cuerpo.append(f'<div class="item"><div class="fila">{chip_comp(comp)}'
-                      f'<span class="v">{ESCALA[v]} {puntos_calif(comp, v)}<b style="color:{oscuro}">{v}</b>'
+                      f'<span class="v">{ESCALA[v]} {puntos_calif(comp, v)}<b style="color:{P["marino"]}">{v}</b>'
                       f'</span></div>{textos}</div>')
     return (f'<div class="fb-anec"><div class="franja">{franja}</div>'
             f'<div class="cab"><span class="av">{iniciales}</span><div><div class="quien">{_e(nombre(f["de"]))}</div>'
