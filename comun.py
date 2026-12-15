@@ -90,7 +90,7 @@ def tarjeta_anecdota(f: dict, solo: str | None = None) -> str:
 
 def css_colores_competencias() -> str:
     """Píldoras de competencias (st.pills): sin elegir son blancas; al elegirlas se llenan con el
-    degradado de su competencia y llevan ✓."""
+    degradado de su competencia."""
     reglas = []
     for k, comp in enumerate(COMPETENCIAS, start=1):
         sel = (f'[data-testid="stButtonGroup"] button:is([data-variant="pills"], [kind^="pills"], '
@@ -100,7 +100,6 @@ def css_colores_competencias() -> str:
               f'[data-testid="stBaseButton-pillsActive"])')
         reglas.append(f'{on} {{ background:{grad_comp(comp)} !important; border-color:transparent !important; }}')
         reglas.append(f'{on} p {{ color:{texto} !important; font-weight:600; }}')
-        reglas.append(f'{on} p::before {{ content:"✓ "; }}')
     for i, comp in enumerate(COMPETENCIAS):
         # Tarjeta de la competencia en Anecdote y fila en Career path: franja de su color a la izquierda
         reglas.append(f'.st-key-compcab_{i} {{ box-shadow: inset 6px 0 0 {color_comp(comp)}; }}')
