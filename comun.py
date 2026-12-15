@@ -215,7 +215,7 @@ header[data-testid="stHeader"] {{ display: none; }}
 .block-container > [data-testid="stVerticalBlock"] > *:has(.fb-pie) {{ margin-top: 2.5rem; }}
 
 /* Tarjetas blancas: cualquier contenedor con key que empiece con "tarjeta" */
-[class*="st-key-tarjeta"] {{ background:{P['blanco']}; border:1px solid #DFE4EC; border-radius:14px;
+[class*="st-key-tarjeta"] {{ background:{P['blanco']}; border:none; border-radius:14px;
     padding: 24px 28px; }}
 
 /* Barra superior: blanca de lado a lado, como el header de una página web */
