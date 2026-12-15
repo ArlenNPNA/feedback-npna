@@ -91,14 +91,7 @@ with tab_rec, st.container(key="tarjeta_rec"):
 # Quarterly check-ins
 # ---------------------------------------------------------------------------
 with tab_q, st.container(key="tarjeta_quarters"):
-    comun.titulo_con_ayuda(
-        "All quarters", "Your progress, quarter by quarter", key="ayuda_quarters",
-        solo_texto=True,
-        intro="**What is the quarterly check-in?**\n\n"
-              "The end-of-quarter review: the same 5 questions every quarter, so you can compare "
-              "quarters and see how you're growing.\n\n"
-              "Your leader usually completes it. If they ask you for a **self check-in**, it shows up "
-              "in Requests.")
+    comun.titulo_con_ayuda("All quarters", "Your progress, quarter by quarter", key="ayuda_quarters")
     st.caption("Every quarter since your first feedback, with its average rating, what you received and "
                "where your quarterly check-in stands. This view ignores the period filter.")
     actual = comun.trimestre_actual()
@@ -151,9 +144,14 @@ with tab_q, st.container(key="tarjeta_quarters"):
                 anterior = prom_q
 
 with tab_q, st.container(key="tarjeta_q"):
-    comun.html('<div class="fb-etiqueta">Quarterly check-ins</div>'
-               f'<p class="fb-titulo chico">{len(quarterlies)} check-in'
-               f'{"s" if len(quarterlies) != 1 else ""}</p>')
+    comun.titulo_con_ayuda(
+        "Quarterly check-ins", f'{len(quarterlies)} check-in{"s" if len(quarterlies) != 1 else ""}',
+        key="ayuda_checkins", solo_texto=True,
+        intro="**What is the quarterly check-in?**\n\n"
+              "The end-of-quarter review: the same 5 questions every quarter, so you can compare "
+              "quarters and see how you're growing.\n\n"
+              "Your leader usually completes it. If they ask you for a **self check-in**, it shows up "
+              "in Requests.")
     if not quarterlies:
         st.caption("No quarterly check-ins in this period yet.")
     for f in quarterlies:
