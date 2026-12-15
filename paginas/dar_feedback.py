@@ -215,22 +215,17 @@ if tipo == "recognition":
     with st.container(key="tarjeta_estrellas"):
         mias = sorted([f for f in almacen.cargar()["feedback"] if f["tipo"] == "recognition" and f["para"] == yo],
                       key=lambda f: f["fecha"], reverse=True)
-        n = len(mias)
-        comun.html('<div class="fb-etiqueta">My stars</div>'
+        filas = []
+        for f in mias[:6]:
+            c = comun.COLOR_COMP.get(f["competencia"], ["#14214A"] * 3)
+            filas.append(f'<div class="fb-rec-item" style="border-image-source:linear-gradient(180deg,{c[2]},{c[0]})">'
+                         f'{comun.chip_comp(f["competencia"])}'
+                         f'<div class="de"><span class="st">★</span>From {escape(comun.nombre(f["de"]))} · '
+                         f'{comun.fecha_bonita(f["fecha"])}</div></div>')
+        vacio = ("" if mias else
+                 '<p class="fb-sub">No recognitions yet. They\'ll show up here when you receive one.</p>')
+        comun.html(f'<div class="fb-etiqueta">{numero} · {t["nombre"]}</div>'
                    '<p class="fb-titulo chico">Every recognition you receive earns a star</p>'
-                   f'<p class="fb-sub">You have received {n} star{"" if n == 1 else "s"} so far.</p>')
-        izq, der = st.columns([1, 1.1], gap="large")
-        with izq:
-            comun.html(f'<div class="fb-star-fila yo" style="grid-template-columns:1fr auto 40px">'
-                       f'<div><b>{escape(comun.nombre(yo))}</b><div style="font-size:12px;color:#595959">'
-                       f'{escape(comun.puesto(yo))}</div></div>'
-                       f'{comun.estrellas_html(n)}<span class="n">{n}</span></div>')
-        with der:
-            st.markdown("**My latest stars**")
-            if not mias:
-                st.caption("No recognitions yet. They'll show up here when you receive one.")
-            for f in mias[:6]:
-                comun.html(f'<div class="fb-cita" style="border-left-color:{comun.color_comp(f["competencia"], 1)}">'
-                           f'<b>★ {comun.chip_comp(f["competencia"])}</b>'
-                           f'<div style="font-size:13px;color:#595959;margin-top:4px">from '
-                           f'{escape(comun.nombre(f["de"]))} · {comun.fecha_bonita(f["fecha"])}</div></div>')
+                   f'<div class="fb-mis-estrellas"><div><div class="n">{escape(comun.nombre(yo))}</div>'
+                   f'<div class="p">{escape(comun.puesto(yo))}</div></div>'
+                   f'{comun.estrellas_html(len(mias))}</div>{vacio}{"".join(filas)}')

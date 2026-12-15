@@ -36,7 +36,7 @@ COLOR_COMP: dict[str, list[str]] = {
     "Business Acumen": ["#1C3B6B", "#1D5C92", "#1E77B1"],
     "Technical Capabilities": ["#1F5E72", "#287189", "#30819B"],
 }
-TEXTO_SOBRE: dict[str, str] = {"Leadership": "#14214A"}   # texto oscuro sobre el amarillo
+TEXTO_SOBRE: dict[str, str] = {}   # todas las píldoras con degradado llevan texto blanco
 
 
 def color_comp(comp: str, i: int = 0) -> str:
@@ -323,6 +323,18 @@ textarea {{ resize: none !important; }}
 .fb-sol .de {{ font-size:14px; margin-top:4px; }}
 .fb-sol .de b {{ font-weight:700; }}
 .fb-sol .msg {{ font-size:15px; margin-top:6px; }}
+
+/* Tarjeta "Every recognition you receive earns a star" */
+.fb-mis-estrellas {{ display:flex; align-items:center; justify-content:space-between; gap:16px;
+    background:#FFF4D6; border-radius:10px; padding:18px 24px; margin:14px 0 18px; }}
+.fb-mis-estrellas .n {{ font-size:16px; font-weight:700; color:{P['marino']}; }}
+.fb-mis-estrellas .p {{ font-size:14px; color:{P['marino']}; margin-top:2px; }}
+.fb-mis-estrellas .fb-estrellas {{ font-size:30px; letter-spacing:4px; }}
+.fb-rec-item {{ border-left:4px solid; border-image-slice:1; padding:2px 0 2px 18px; margin:0 0 18px; }}
+.fb-rec-item .fb-cchip {{ display:inline-block; min-width:200px; padding:4px 14px; text-align:center; text-transform:uppercase;
+    font-size:11px; letter-spacing:.4px; }}
+.fb-rec-item .de {{ font-size:14px; font-weight:700; color:{P['marino']}; margin-top:8px; }}
+.fb-rec-item .de .st {{ color:{P['amarillo']}; font-size:18px; margin-right:6px; }}
 
 /* Estrellitas de reconocimiento */
 .fb-estrellas {{ color:{P['amarillo']}; font-size:20px; letter-spacing:2px; white-space:nowrap; }}
