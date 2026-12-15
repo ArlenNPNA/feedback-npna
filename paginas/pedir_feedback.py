@@ -23,16 +23,8 @@ with izq, st.container(key="tarjeta_pedir"):
     comun.html('<p class="fb-titulo chico">Send request</p>')
     personas = st.multiselect("People", comun.colegas(yo), key=f"sol_personas_{n}",
                               placeholder="Choose one or more people", format_func=comun.etiqueta_persona)
-    # Solo Anecdote y Quarterly se piden; Recognition es espontáneo y no lleva solicitud.
-    tipos = {comun.TIPOS[clave]["nombre"]: clave for clave in comun.TIPOS_SOLICITUD}
-    ss.setdefault(f"sol_tipo_{n}", comun.TIPOS["anecdote"]["nombre"])
-    tipo_nombre = st.segmented_control("Type of feedback", list(tipos), key=f"sol_tipo_{n}")
-    tipo = tipos.get(tipo_nombre or "", "anecdote")
-    trimestre = None
-    if tipo == "quarterly":
-        trimestres = comun.trimestres_disponibles()
-        ss.setdefault(f"sol_tri_{n}", comun.trimestre_actual())
-        trimestre = st.selectbox("Quarter", trimestres, key=f"sol_tri_{n}")
+    # Las solicitudes son siempre de anécdota (Recognition es espontáneo; el quarterly no se pide aquí).
+    tipo, trimestre = "anecdote", None
     mensaje = st.text_area("Message (optional)", key=f"sol_msg_{n}", height=90,
                            placeholder="E.g. I'd love your view on how I led the client kickoff last week.")
     if st.button("Send request", icon=":material/send:", width="stretch", type="primary"):
