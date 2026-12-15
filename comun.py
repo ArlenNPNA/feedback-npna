@@ -437,9 +437,13 @@ textarea {{ resize: none !important; }}
     margin-bottom:8px; line-height:1.1; }}
 .fb-vbtn:hover .fb-vpop, .fb-vbtn:focus .fb-vpop {{ opacity:1; visibility:visible; transform:translate(-50%, 0); }}
 
-/* Respuestas del quarterly en My results: caja gris con la línea del color del circulito */
-.fb-resp {{ background:{SOMBREADO}; border-left:3px solid {P['marino']}; border-radius:0 8px 8px 0;
-    padding:12px 16px; margin:4px 0 14px 38px; font-size:15px; line-height:1.5; }}
+/* Respuestas del quarterly en My results: línea gris a la izquierda, circulito y título en cursiva */
+.fb-qresp {{ border-left:6px solid #E4E7EE; padding:6px 0 6px 22px; margin:16px 0; }}
+.fb-qresp .cab {{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }}
+.fb-qresp .n {{ flex:0 0 30px; height:30px; border-radius:50%; background:{P['marino']}; color:#FFFFFF;
+    display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; }}
+.fb-qresp i {{ font-size:17px; font-weight:700; color:{P['marino']}; }}
+.fb-qresp .txt {{ font-size:15px; line-height:1.55; margin-top:10px; }}
 
 /* Feedback que di: lista con viñetas, cada uno separado */
 .fb-dados {{ list-style:none; padding:0; margin:10px 0 0; }}

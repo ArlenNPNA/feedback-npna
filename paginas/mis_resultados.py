@@ -155,8 +155,9 @@ with tab_q, st.container(key="tarjeta_q"):
             for i, p in enumerate(comun.PREGUNTAS_Q, start=1):
                 comp = r.get(p["clave"] + "_comp")
                 extra = f' {comun.chip_comp(comp)}' if comp else ""
-                comun.html(f'<div class="fb-preg"><span class="n ok">{i}</span>{p["titulo"]}{extra}</div>'
-                           f'<div class="fb-resp">{escape(r.get(p["clave"], ""))}</div>')
+                comun.html(f'<div class="fb-qresp"><div class="cab"><span class="n">{i}</span>'
+                           f'<i>{p["titulo"]}</i>{extra}</div>'
+                           f'<div class="txt">{escape(r.get(p["clave"], ""))}</div></div>')
 
 # ---------------------------------------------------------------------------
 # Lo que yo he dado
