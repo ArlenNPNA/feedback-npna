@@ -415,7 +415,7 @@ textarea {{ resize: none !important; }}
 .fb-valor:hover, .fb-valor:focus-within {{ z-index:20; }}
 .fb-vcab {{ display:flex; align-items:center; gap:14px; }}
 .fb-vcab .t {{ font-size:19px; font-weight:700; color:{P['marino']}; line-height:1.2; }}
-.fb-vicono {{ flex:0 0 66px; width:66px; height:66px; border-radius:50%; display:block;
+.fb-vicono {{ flex:0 0 58px; width:58px; height:58px; border-radius:50%; display:block;
     filter:drop-shadow(0 2px 4px rgba(20,33,74,.12)); }}
 .fb-vcal {{ display:flex; align-items:center; gap:8px; font-size:13px; color:{P['gris_texto']}; margin:14px 0 12px; }}
 .fb-vcal b {{ font-size:16px; color:{P['marino']}; }}
