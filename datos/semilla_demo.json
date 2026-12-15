@@ -9,19 +9,19 @@
         {
           "competencia": "Passion for Client Service",
           "calificacion": 3,
-          "bien": "Answered the USMCOC event requests quickly and kept a friendly, professional tone.",
+          "bien": "Answered the client's information requests quickly and kept a friendly, professional tone.",
           "mejorar": "Ask more questions about the client's goal before starting a deliverable."
         },
         {
           "competencia": "Technical Capabilities",
           "calificacion": 2,
-          "bien": "Learned the newsletter template fast.",
+          "bien": "Picked up the team's reporting template fast.",
           "mejorar": "Double-check numbers and links before sharing; two drafts needed rework."
         },
         {
           "competencia": "Leadership",
           "calificacion": 3,
-          "bien": "Volunteered to coordinate the event suppliers.",
+          "bien": "Volunteered to coordinate the logistics for the team offsite.",
           "mejorar": ""
         }
       ],
@@ -37,7 +37,7 @@
         {
           "competencia": "Business Acumen",
           "calificacion": 2,
-          "bien": "Showed curiosity about the logistics clients in the market study.",
+          "bien": "Showed curiosity about the retail client's market in the research phase.",
           "mejorar": "Connect the research to the client's decision: what does each number mean for them?"
         },
         {
@@ -59,13 +59,13 @@
         {
           "competencia": "NPNA Development",
           "calificacion": 4,
-          "bien": "Represented NPNA very well at the university recruiting fair.",
+          "bien": "Represented the firm well at an industry networking event.",
           "mejorar": ""
         },
         {
           "competencia": "Passion for Client Service",
           "calificacion": 3,
-          "bien": "Followed up with every supplier the same day.",
+          "bien": "Followed up with every vendor the same day.",
           "mejorar": "Anticipate what the client will ask in the next meeting."
         }
       ],
@@ -78,7 +78,7 @@
       "para": "arlen.martinez@npna.com",
       "fecha": "2026-06-05 09:30",
       "competencia": "NPNA Development",
-      "texto": "Thank you for helping with the onboarding materials for the new interns; they were clear and ready on time.",
+      "texto": "Thanks for covering the meeting notes while I was out; they were clear and on time.",
       "solicitud_id": null,
       "id": "q2r01"
     },
@@ -89,13 +89,13 @@
       "fecha": "2026-07-03 11:00",
       "trimestre": "Q2 2026",
       "respuestas": {
-        "entrega": "Delivered the USMCOC event materials and the monthly newsletter on time; some drafts needed rework on details.",
-        "impacto": "The event suppliers were coordinated smoothly and the team could focus on the program.",
-        "progreso": "Picked up NPNA's tools and standards quickly.",
+        "entrega": "Delivered the weekly reports and the meeting materials on time; some drafts needed rework on details.",
+        "impacto": "The offsite logistics ran smoothly and the team could focus on the agenda.",
+        "progreso": "Picked up the firm's tools and standards quickly.",
         "progreso_comp": "Agility",
         "foco": "Check work before sharing it and connect research to the client's goal.",
         "foco_comp": "Technical Capabilities",
-        "carrera": "Goal for next quarter: own the newsletter end to end with no rework."
+        "carrera": "Goal for next quarter: own a deliverable end to end with no rework."
       },
       "solicitud_id": null,
       "id": "q2q01"
@@ -109,19 +109,19 @@
         {
           "competencia": "Passion for Client Service",
           "calificacion": 4,
-          "bien": "During the Texas prospecting sprint she kept the client's priorities front and center and checked in before each deliverable.",
-          "mejorar": "Push back earlier when a request doesn't fit the client's goal; she tends to say yes to everything."
+          "bien": "Kept the client's priorities front and center during the market sizing sprint and checked in before each deliverable.",
+          "mejorar": "Push back earlier when a request doesn't fit the client's goal."
         },
         {
           "competencia": "Technical Capabilities",
           "calificacion": 3,
-          "bien": "Built the prospect database cleanly and documented the criteria so others could reuse it.",
+          "bien": "Built a clean benchmark table and documented the sources so others could reuse it.",
           "mejorar": "Get more comfortable with formulas and pivot tables so analysis doesn't depend on others."
         },
         {
           "competencia": "Agility",
           "calificacion": 4,
-          "bien": "Re-scoped the database in one afternoon when the brief changed.",
+          "bien": "Re-scoped the analysis in one afternoon when the brief changed.",
           "mejorar": ""
         }
       ],
@@ -137,14 +137,14 @@
         {
           "competencia": "Business Acumen",
           "calificacion": 3,
-          "bien": "Asked good questions about the USMCA review and how it affects our clients' supply chains.",
+          "bien": "Asked good questions about how new regulations could affect the client's operations.",
           "mejorar": "Connect the research to a clear 'so what' for the client before presenting it."
         },
         {
           "competencia": "Leadership",
           "calificacion": 4,
-          "bien": "Organized the team's inputs for the Chamber of Commerce pitch and kept everyone on schedule.",
-          "mejorar": "Delegate more: she took on slides others could have done."
+          "bien": "Organized the team's inputs for a client proposal and kept everyone on schedule.",
+          "mejorar": "Delegate more: took on slides others could have done."
         }
       ],
       "solicitud_id": null,
@@ -160,19 +160,19 @@
         {
           "competencia": "Technical Capabilities",
           "calificacion": 5,
-          "bien": "Her onboarding quiz app is a great example of using new tools to solve a real problem. Everyone wants one now.",
-          "mejorar": "Write short documentation so the team can maintain it."
+          "bien": "Found a simpler way to track the project's weekly status that the whole team adopted.",
+          "mejorar": "Write short notes so others can keep it up to date."
         },
         {
           "competencia": "NPNA Development",
           "calificacion": 5,
-          "bien": "She is driving the AI upskilling effort and the onboarding revamp; both are visible across the firm.",
+          "bien": "Helped organize an internal lunch & learn that many people attended.",
           "mejorar": ""
         },
         {
           "competencia": "Agility",
           "calificacion": 4,
-          "bien": "Learned Streamlit and GitHub on her own in a few weeks.",
+          "bien": "Learned a new analysis tool on their own in a few weeks.",
           "mejorar": "Ask for feedback earlier in the process instead of at the end."
         }
       ],
@@ -187,8 +187,8 @@
         {
           "competencia": "Leadership",
           "calificacion": 4,
-          "bien": "Ran the training feedback interviews and turned them into clear insights for leadership.",
-          "mejorar": "Practice presenting the recommendations herself in the leadership meeting."
+          "bien": "Ran a set of stakeholder interviews and turned them into clear takeaways.",
+          "mejorar": "Practice presenting the recommendations in the steering meeting."
         },
         {
           "competencia": "Passion for Client Service",
@@ -199,7 +199,7 @@
         {
           "competencia": "Business Acumen",
           "calificacion": 4,
-          "bien": "Framed the training redesign in terms of cost and time saved, which made it easy to approve.",
+          "bien": "Framed the proposal in terms of cost and time saved, which made it easy to approve.",
           "mejorar": "Bring numbers from more than one source when building the case."
         }
       ],
@@ -212,7 +212,7 @@
       "para": "arlen.martinez@npna.com",
       "fecha": "2026-10-21 09:30",
       "competencia": "NPNA Development",
-      "texto": "Thank you for the Block 7 infographics. My team finally has a clear picture of what we do.",
+      "texto": "Thanks for the summary one-pager. My team finally has a clear picture of the project.",
       "solicitud_id": null,
       "id": "s005"
     },
@@ -222,7 +222,7 @@
       "para": "arlen.martinez@npna.com",
       "fecha": "2026-11-19 17:10",
       "competencia": "Passion for Client Service",
-      "texto": "You helped me prepare the HR legal demo in record time and stayed late to make it look great.",
+      "texto": "You helped me get a client presentation ready in record time.",
       "solicitud_id": null,
       "id": "s006"
     },
@@ -232,7 +232,7 @@
       "para": "arlen.martinez@npna.com",
       "fecha": "2026-12-05 12:00",
       "competencia": "Technical Capabilities",
-      "texto": "Setting up the private GitHub repo and Google sign-in for the quiz was super clean.",
+      "texto": "The way you organized the shared project folder made everything easy to find.",
       "solicitud_id": null,
       "id": "s007"
     },
@@ -243,13 +243,13 @@
       "fecha": "2026-10-03 15:00",
       "trimestre": "Q3 2026",
       "respuestas": {
-        "entrega": "Delivered the Block 2 and Block 5 onboarding decks, the dress code visuals and the Texas prospecting segment, all on time and with very few corrections.",
-        "impacto": "New hires now go through a clearer onboarding. HR and the Transformation team used her materials directly.",
+        "entrega": "Delivered the research summaries, the client deck and the status reports, all on time and with very few corrections.",
+        "impacto": "The client team used the summaries directly in their internal meetings.",
         "progreso_comp": "Technical Capabilities",
-        "progreso": "Moved from editing slides to building tools (the quiz app). Clear jump in autonomy.",
+        "progreso": "Moved from supporting tasks to owning parts of the analysis. Clear jump in autonomy.",
         "foco_comp": "Business Acumen",
-        "foco": "Link her work to business results: time saved, client impact, cost.",
-        "carrera": "Goal was to own a project end to end; achieved with the onboarding revamp. Next goal: present a project to leadership herself."
+        "foco": "Link the work to business results: time saved, client impact, cost.",
+        "carrera": "Goal was to own a deliverable end to end; achieved. Next goal: present to the client directly."
       },
       "solicitud_id": null,
       "id": "s008"
@@ -804,7 +804,7 @@
       "para": "alejandra.santos@npna.com",
       "tipo": "anecdote",
       "trimestre": null,
-      "mensaje": "Would love your view on the quiz app and the AI upskilling work.",
+      "mensaje": "Would love your view on how I handled the research phase.",
       "fecha": "2026-11-10 09:00",
       "estado": "completada",
       "feedback_id": "s003"
@@ -815,7 +815,7 @@
       "para": "jimena.villarreal@npna.com",
       "tipo": "anecdote",
       "trimestre": null,
-      "mensaje": "Any feedback on the T-MEC pitch slides?",
+      "mensaje": "Any feedback on the proposal slides?",
       "fecha": "2026-12-03 11:00",
       "estado": "pendiente",
       "feedback_id": null
