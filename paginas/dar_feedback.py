@@ -69,13 +69,12 @@ with st.container(key=f"tarjeta_{tipo}"):
     # =====================================================================
     if tipo == "recognition":
         comun.html(f'<div class="fb-etiqueta">{numero} · {t["nombre"]}</div>'
-                   f'<p class="fb-titulo">{t["titulo"]}</p><p class="fb-sub">{t["corto"]}</p>')
+                   f'<p class="fb-titulo" style="margin-bottom:10px">{t["titulo"]}</p>')
         comp = st.pills("Competency", comun.COMPETENCIAS, selection_mode="single", key=f"rec_comp_{n}")
         if comp:
             st.caption(comun.DESCRIPCION[comp])
         texto = st.text_area("Why would you like to recognize this person?", key=f"rec_txt_{n}", height=130,
-                             placeholder="What did this person do that you'd like to recognize, "
-                                         "and how did it make a difference?")
+                             placeholder="Describe a specific situation.")
         _, b = st.columns([3, 1])
         if b.button("Send recognition", width="stretch", key="enviar_rec", type="primary"):
             if not falta_persona():

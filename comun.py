@@ -306,6 +306,24 @@ textarea {{ resize: none !important; }}
 .fb-anec .txt small {{ display:block; font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase;
     margin-bottom:1px; }}
 
+/* Inicio: tarjetas de cifras (rating con "?" y reconocimientos) */
+.st-key-kpi_rating, .st-key-kpi_rec {{ background:{P['blanco']}; box-shadow:0 2px 10px rgba(20,33,74,.08);
+    border-radius:14px; padding:16px 18px; gap:4px !important; }}
+.st-key-kpi_rating .v, .st-key-kpi_rec .v {{ font-size:30px; font-weight:700; line-height:1; color:{P['marino']}; }}
+.st-key-kpi_rating .k, .st-key-kpi_rec .k {{ font-size:13px; color:{P['gris_texto']}; margin-top:4px; }}
+.st-key-kpi_etiqueta {{ flex-wrap:nowrap !important; gap:2px !important; }}
+.st-key-kpi_etiqueta > div {{ width:auto !important; flex:0 0 auto !important; }}
+.st-key-kpi_rating [data-testid="stPopover"] button {{ padding:0 4px !important; min-height:0; }}
+.st-key-kpi_rating [data-testid="stPopover"] button div[aria-hidden="true"] {{ display:none; }}
+
+/* Inicio: cada solicitud en su propio bloque */
+[class*="st-key-solicitud_"] {{ background:#F6F8FB; border:1px solid #E3E8F0; border-left:4px solid {P['azul']};
+    border-radius:10px; padding:12px 16px; margin-top:10px; }}
+.fb-sol .tipo {{ font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:{P['azul']}; }}
+.fb-sol .de {{ font-size:14px; margin-top:4px; }}
+.fb-sol .de b {{ font-weight:700; }}
+.fb-sol .msg {{ font-size:15px; margin-top:6px; }}
+
 /* Estrellitas de reconocimiento */
 .fb-estrellas {{ color:{P['amarillo']}; font-size:20px; letter-spacing:2px; white-space:nowrap; }}
 .fb-estrellas i {{ color:#C9D1DD; font-style:normal; }}
@@ -380,7 +398,10 @@ def usuario() -> dict:
 
 
 def nombre(correo: str) -> str:
-    return EMPLEADOS.get(correo, {}).get("nombre", correo)
+    if correo in EMPLEADOS and EMPLEADOS[correo].get("nombre"):
+        return EMPLEADOS[correo]["nombre"]
+    # Si no está en el directorio, arma el nombre con el correo: valeria.torres@… → Valeria Torres
+    return " ".join(x.capitalize() for x in correo.split("@")[0].replace("_", ".").split(".") if x)
 
 
 def primer_nombre(correo: str) -> str:
