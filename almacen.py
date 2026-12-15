@@ -24,7 +24,8 @@ Estructura del archivo:
   "solicitudes": [
     {"id", "de" (quien pide), "para" (a quien se le pide), "tipo", "trimestre", "mensaje",
      "fecha", "estado": "pendiente" | "completada", "feedback_id"}
-  ]
+  ],
+  "planes": {correo: {Individual Career Path: rol, líder, autoevaluación, metas SMART...}}
 }
 """
 from __future__ import annotations
@@ -52,7 +53,9 @@ def cargar() -> dict:
     """Lee todo el feedback. Si todavía no existe el archivo, lo crea con la semilla."""
     if not ARCHIVO.exists():
         reiniciar_demo()
-    return json.loads(ARCHIVO.read_text(encoding="utf-8"))
+    datos = json.loads(ARCHIVO.read_text(encoding="utf-8"))
+    datos.setdefault("planes", {})
+    return datos
 
 
 def _guardar(datos: dict) -> None:
@@ -98,6 +101,18 @@ def agregar_solicitudes(de: str, para: list[str], tipo: str, mensaje: str, trime
             })
         _guardar(datos)
         return len(para)
+
+
+def guardar_plan(correo: str, plan: dict) -> None:
+    """Guarda (o reemplaza) el Individual Career Path de una persona."""
+    with _CANDADO:
+        datos = cargar()
+        datos["planes"][correo] = {**plan, "actualizado": ahora()}
+        _guardar(datos)
+
+
+def leer_plan(correo: str) -> dict:
+    return cargar()["planes"].get(correo, {})
 
 
 def cancelar_solicitud(sol_id: str) -> None:

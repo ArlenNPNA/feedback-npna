@@ -27,7 +27,9 @@ with st.container(key="hero"):
             (f"{general:.1f}" if general else "–", "Your overall rating (1–5)"),
             (str(len(comun.recibido(yo, "recognition"))), "Recognitions received"),
         ])
-        st.page_link(comun.PAGINAS["resultados"], label="See my results", icon=":material/bar_chart:")
+        with st.container(horizontal=True, vertical_alignment="center"):
+            st.page_link(comun.PAGINAS["resultados"], label="See my results", icon=":material/bar_chart:")
+            comun.ayuda_valores("ayuda_inicio")
 
 st.write("")
 
@@ -39,8 +41,7 @@ for i, (col, (clave, tipo)) in enumerate(zip(st.columns(3, gap="medium"), comun.
     with col, st.container(key=f"tarjeta_tipo_{clave}"):
         comun.html(f'<div class="fb-tipo-n">{i}</div>'
                    f'<p class="fb-tipo-t">{tipo["nombre"]}</p>'
-                   f'<p class="fb-tipo-d">{tipo["corto"]}</p>'
-                   f'<p class="fb-tipo-c">{tipo["cuando"]}</p>')
+                   f'<p class="fb-tipo-d">{tipo["corto"]}</p>')
         if st.button(botones[clave], key=f"ir_{clave}", width="stretch"):
             comun.ir_a_dar_feedback(clave)
 

@@ -8,11 +8,12 @@ Prototipo en Streamlit de la plataforma de feedback, para mostrar el flujo antes
 1. **Inicio de sesión** con correo @npna.com + contraseña.
 2. **Inicio**: bienvenida y "¿Qué tipo de feedback quieres dar?" (Recognition, Anecdote o Quarterly), más las solicitudes que te han hecho y tu resumen.
 3. **Give feedback**
-   - *Recognition*: eliges 1 competencia y dices por qué.
-   - *Anecdote*: eliges 1, 2 o las competencias que quieras; cada una abre su tarjeta con calificación del 1 al 5 vs. lo esperado para su rol, "qué hace bien" y "qué puede mejorar".
-   - *Quarterly*: las mismas 5 preguntas cada trimestre.
-4. **Requests**: pedirle feedback a una o varias personas y responder lo que te piden (al responder, la solicitud se marca como completada).
-5. **My results**: promedio del 1 al 5 por competencia (barritas), tabla con lo que te dio cada persona en cada anécdota, reconocimientos, quarterlies y el feedback que tú has dado. Se puede filtrar por trimestre.
+   - *Recognition*: eliges 1 competencia y dices por qué. Abajo, el historial de estrellitas: cada reconocimiento recibido le da una ★ a la persona.
+   - *Anecdote*: eliges 1, 2 o las competencias que quieras; cada una abre su tarjeta con un slider del 1 al 5 vs. lo esperado para su rol (el "?" explica cada valor), "qué hace bien" y "qué puede mejorar".
+   - *Quarterly*: las mismas 5 preguntas cada trimestre, con indicador de avance.
+4. **Requests**: pedirle feedback (solo Anecdote o Quarterly; Recognition no se pide) a una o varias personas y responder lo que te piden.
+5. **My results**: "Average by competency" (barra = promedio; cada punto = una calificación, con el detalle al pasar el cursor o dar clic), reconocimientos, quarterlies con el avance de cada trimestre y el feedback que tú has dado. Se puede filtrar por trimestre.
+6. **Career path**: Individual Career Path con el Progression Framework: rol actual y siguiente paso, autoevaluación, competencias (tu calificación vs. el promedio de tu feedback), metas SMART y notas para la sesión con tu líder.
 
 Las calificaciones salen de las anécdotas (son las que llevan escala 1-5). Se promedian, no se acumulan.
 
@@ -22,7 +23,8 @@ Las calificaciones salen de las anécdotas (son las que llevan escala 1-5). Se p
 |---|---|
 | `app.py` | Inicio de sesión y navegación |
 | `paginas/` | Una página por pantalla |
-| `config.json` | **Aquí se editan** competencias, escala, tipos, preguntas del quarterly y directorio de prueba |
+| `config.json` | **Aquí se editan** competencias, escala (y qué significa cada valor), tipos, preguntas del quarterly y directorio de prueba |
+| `progression.json` | Roles, niveles, competencias por rol y guía de la sesión del Individual Career Path (de los decks) |
 | `comun.py` | Estilo extra de esta app, barra superior y barritas de resultados |
 | `almacen.py` | Guarda el feedback en `datos/feedback.json` |
 | `datos/semilla_demo.json` | Feedback de ejemplo (se carga la primera vez o con "Reset demo data") |

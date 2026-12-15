@@ -32,6 +32,8 @@ reconocimientos = [f for f in todo if f["tipo"] == "recognition" and en_periodo(
 quarterlies = [f for f in todo if f["tipo"] == "quarterly" and (periodo == "All time" or f.get("trimestre") == periodo)]
 
 general = comun.promedio_general(anecdotas)
+with st.container(horizontal=True, horizontal_alignment="right"):
+    comun.ayuda_valores("ayuda_kpis")
 npna.kpis([
     (f"{general:.1f}" if general else "–", "Overall rating (1–5)"),
     (str(len(anecdotas)), "Anecdotes received"),
@@ -42,37 +44,43 @@ npna.kpis([
 tab_res, tab_rec, tab_q, tab_dados = st.tabs(["Ratings", "Recognitions", "Quarterly check-ins", "Feedback I gave"])
 
 # ---------------------------------------------------------------------------
-# Calificaciones: barritas + matriz por feedback + detalle
+# Calificaciones: gráfica de promedios con cada calificación + detalle
 # ---------------------------------------------------------------------------
 with tab_res:
     with st.container(key="tarjeta_barras"):
-        comun.html('<div class="fb-etiqueta">Average by competency</div>'
-                   '<p class="fb-titulo chico">All your ratings, averaged</p>')
-        if not anecdotas:
+        comun.titulo_con_ayuda("", "Average by competency", key="ayuda_barras")
+        if anecdotas:
+            st.caption("Each bar is your average. Every dot is one rating you received: hover over it "
+                       "(or tap it) to see who gave it, when, and the anecdote behind it. "
+                       "The dashed line marks 3 = Meets expectations.")
+        else:
             st.caption("No ratings in this period yet.")
-        comun.barras_promedio(comun.promedios(anecdotas))
+        evento = comun.grafica_competencias(anecdotas, key=f"graf_{periodo}")
+        elegidos = []
+        try:
+            elegidos = [x.get("id") for x in evento.selection.get("calificacion", [])]
+        except AttributeError:
+            pass
+        if elegidos:
+            por_id = {f["id"]: f for f in anecdotas}
+            for ident in elegidos:
+                fid, comp = ident.split("|", 1)
+                f = por_id.get(fid)
+                it = next((x for x in (f or {}).get("items", []) if x["competencia"] == comp), None)
+                if not it:
+                    continue
+                bien = (f'<div class="fb-cita bien"><b style="color:{comun.VERDE_TXT}">Doing well</b>'
+                        f'{escape(it["bien"])}</div>') if it.get("bien") else ""
+                mej = (f'<div class="fb-cita mejorar"><b style="color:{comun.CAFE_TXT}">To improve</b>'
+                       f'{escape(it["mejorar"])}</div>') if it.get("mejorar") else ""
+                with st.container(border=True):
+                    comun.html(f'<div style="display:flex;align-items:center;gap:10px">'
+                               f'{comun.circulo_calif(it["calificacion"])}<b>{escape(comp)}</b>'
+                               f'<span style="font-size:13px;color:#595959">{comun.ESCALA[it["calificacion"]]} · '
+                               f'{escape(comun.nombre(f["de"]))} · {comun.trimestre_de(f["fecha"])} · '
+                               f'{comun.fecha_bonita(f["fecha"])}</span></div>{bien}{mej}')
 
     if anecdotas:
-        st.write("")
-        with st.container(key="tarjeta_matriz"):
-            comun.html('<div class="fb-etiqueta">Rating per feedback</div>'
-                       '<p class="fb-titulo chico">What each person gave you</p>'
-                       '<p class="fb-sub">Each row is one anecdote. The last row is the average shown above.</p>')
-            encab = "".join(f"<th>{escape(c)}</th>" for c in comun.COMPETENCIAS)
-            filas = []
-            for f in anecdotas:
-                cal = {it["competencia"]: it["calificacion"] for it in f["items"]}
-                celdas = "".join(f"<td>{comun.circulo_calif(cal.get(c))}</td>" for c in comun.COMPETENCIAS)
-                filas.append(f'<tr><td><b>{escape(comun.nombre(f["de"]))}</b><br>'
-                             f'<span style="font-size:12px;color:#595959">{comun.fecha_bonita(f["fecha"])}</span></td>'
-                             f'{celdas}</tr>')
-            prom = comun.promedios(anecdotas)
-            celdas = "".join(f"<td>{comun.circulo_calif(round(prom[c][0], 1) if prom[c][0] else None)}</td>"
-                             for c in comun.COMPETENCIAS)
-            filas.append(f'<tr class="prom"><td>Average</td>{celdas}</tr>')
-            comun.html(f'<div class="npna-tabla-wrap"><table class="npna-tabla fb-tabla"><thead><tr>'
-                       f'<th>From</th>{encab}</tr></thead><tbody>{"".join(filas)}</tbody></table></div>')
-
         st.write("")
         with st.container(key="tarjeta_detalle"):
             comun.html('<div class="fb-etiqueta">Read the anecdotes</div>'
@@ -109,6 +117,53 @@ with tab_rec, st.container(key="tarjeta_rec"):
 # ---------------------------------------------------------------------------
 # Quarterly check-ins
 # ---------------------------------------------------------------------------
+with tab_q, st.container(key="tarjeta_quarters"):
+    comun.titulo_con_ayuda("All quarters", "Your progress, quarter by quarter", key="ayuda_quarters")
+    st.caption("Every quarter since your first feedback, with its average rating, what you received and "
+               "where your quarterly check-in stands. This view ignores the period filter.")
+    actual = comun.trimestre_actual()
+    numero_q = lambda q: int(q.split()[1]) * 4 + int(q[1]) - 1          # noqa: E731
+    texto_q = lambda k: f"Q{k % 4 + 1} {k // 4}"                         # noqa: E731
+    con_datos = [numero_q(comun.trimestre_de(f["fecha"])) for f in todo] + [numero_q(actual)]
+    lista_q = [texto_q(k) for k in range(min(con_datos), numero_q(actual) + 1)]
+    pedidas = {s["trimestre"] for s in almacen.cargar()["solicitudes"]
+               if s["para"] == yo and s["tipo"] == "quarterly" and s["estado"] == "pendiente"}
+    hoy = comun.datetime.now(almacen.ZONA)
+    anterior = None
+    with st.container(horizontal=True, gap="medium"):
+        for q in lista_q:
+            anec_q = [f for f in todo if f["tipo"] == "anecdote" and comun.trimestre_de(f["fecha"]) == q]
+            rec_q = [f for f in todo if f["tipo"] == "recognition" and comun.trimestre_de(f["fecha"]) == q]
+            chk_q = [f for f in todo if f["tipo"] == "quarterly" and f.get("trimestre") == q]
+            prom_q = comun.promedio_general(anec_q)
+            delta = None if prom_q is None or anterior is None else round(prom_q - anterior, 1)
+            if q == actual:
+                inicio_q = comun.datetime(hoy.year, (hoy.month - 1) // 3 * 3 + 1, 1, tzinfo=almacen.ZONA)
+                fin_mes = inicio_q.month + 3
+                fin_q = comun.datetime(inicio_q.year + (fin_mes > 12), (fin_mes - 1) % 12 + 1, 1, tzinfo=almacen.ZONA)
+                avance_t = (hoy - inicio_q) / (fin_q - inicio_q)
+                texto_t = f"In progress · {avance_t:.0%} of the quarter"
+            else:
+                avance_t, texto_t = 1.0, "Closed"
+            if chk_q:
+                estado = '<span class="fb-chip ok">Check-in completed</span>'
+            elif q in pedidas:
+                estado = '<span class="fb-chip pend">Check-in requested</span>'
+            else:
+                estado = '<span class="fb-chip">No check-in yet</span>'
+            with st.container(border=True, width=230):
+                st.metric(q + (" · current" if q == actual else ""),
+                          f"{prom_q:.1f}" if prom_q is not None else "–",
+                          delta=f"{delta:+.1f} vs. previous" if delta is not None else None,
+                          delta_color="normal" if delta else "off",
+                          help="Average of the anecdote ratings received in this quarter (1–5).")
+                st.progress(min(max(avance_t, 0.0), 1.0), text=texto_t)
+                comun.html(f'<div style="font-size:13px;color:#595959;margin:2px 0 8px">'
+                           f'{len(anec_q)} anecdote{"s" if len(anec_q) != 1 else ""} · '
+                           f'{comun.estrellas_html(len(rec_q), 5)} {len(rec_q)}</div>{estado}')
+            if prom_q is not None:
+                anterior = prom_q
+
 with tab_q, st.container(key="tarjeta_q"):
     comun.html('<div class="fb-etiqueta">Quarterly check-ins</div>'
                f'<p class="fb-titulo chico">{len(quarterlies)} check-in'

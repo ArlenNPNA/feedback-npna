@@ -24,7 +24,8 @@ with izq, st.container(key="tarjeta_pedir"):
                '<p class="fb-titulo chico">Who would you like to hear from?</p>')
     personas = st.multiselect("People", comun.colegas(yo), key=f"sol_personas_{n}",
                               placeholder="Choose one or more people", format_func=comun.etiqueta_persona)
-    tipos = {t["nombre"]: clave for clave, t in comun.TIPOS.items()}
+    # Solo Anecdote y Quarterly se piden; Recognition es espontáneo y no lleva solicitud.
+    tipos = {comun.TIPOS[clave]["nombre"]: clave for clave in comun.TIPOS_SOLICITUD}
     ss.setdefault(f"sol_tipo_{n}", comun.TIPOS["anecdote"]["nombre"])
     tipo_nombre = st.segmented_control("Type of feedback", list(tipos), key=f"sol_tipo_{n}")
     tipo = tipos.get(tipo_nombre or "", "anecdote")
@@ -66,7 +67,8 @@ with der, st.container(key="tarjeta_para_mi"):
 # --- Lo que tú has pedido ----------------------------------------------------
 st.write("")
 with st.container(key="tarjeta_enviadas"):
-    mias = sorted([s for s in almacen.cargar()["solicitudes"] if s["de"] == yo],
+    mias = sorted([s for s in almacen.cargar()["solicitudes"]
+                   if s["de"] == yo and s["tipo"] in comun.TIPOS_SOLICITUD],
                   key=lambda s: s["fecha"], reverse=True)
     comun.html('<div class="fb-etiqueta">Requests you sent</div>'
                f'<p class="fb-titulo chico">{len(mias)} request{"s" if len(mias) != 1 else ""}</p>')

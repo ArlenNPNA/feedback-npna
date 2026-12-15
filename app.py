@@ -13,6 +13,7 @@ Páginas (carpeta paginas/):
     dar_feedback.py    Recognition / Anecdote / Quarterly
     pedir_feedback.py  Pedir feedback y responder lo que te piden
     mis_resultados.py  Promedios 1-5 por competencia y detalle por feedback
+    carrera.py         Individual Career Path (plan de carrera con el Progression Framework)
 
 Para cambiar competencias, escala, preguntas o el directorio: config.json
 Para cambiar colores y tipografía: estilo_npna.py (el mismo del quiz de diseño)
@@ -85,6 +86,7 @@ pagina = st.navigation(
         st.Page(comun.PAGINAS["dar"], title="Give feedback"),
         st.Page(comun.PAGINAS["pedir"], title="Requests"),
         st.Page(comun.PAGINAS["resultados"], title="My results"),
+        st.Page(comun.PAGINAS["carrera"], title="Career path"),
     ],
     position="hidden",   # usamos nuestra propia barra de navegación (comun.barra_superior)
 )

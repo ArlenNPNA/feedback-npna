@@ -104,9 +104,12 @@ with st.container(key=f"tarjeta_{tipo}"):
                     a, b = st.columns([2.2, 1], vertical_alignment="center")
                     a.markdown(f'<p class="fb-comp-t">{comp}</p><p class="fb-comp-d">{comun.DESCRIPCION[comp]}</p>',
                                unsafe_allow_html=True)
-                    b.selectbox("Rating vs. role expectations", list(comun.ESCALA), index=None,
-                                key=f"anec_cal_{k}_{n}", placeholder="Select a rating",
-                                format_func=lambda x: f"{x} · {comun.ESCALA[x]}")
+                    with b:
+                        cal = st.slider("Rating vs. role expectations", min_value=1, max_value=5, value=3,
+                                        step=1, key=f"anec_cal_{k}_{n}",
+                                        help="Rate against what the Progression Framework expects for "
+                                             "this person's role and level.\n\n" + comun.texto_escala())
+                        st.caption(f"**{cal} · {comun.ESCALA[cal]}**")
                 with st.container(key=f"compcuerpo_{k}"):
                     a, b = st.columns(2, gap="medium")
                     with a, st.container(key=f"bien_{k}"):
@@ -126,13 +129,13 @@ with st.container(key=f"tarjeta_{tipo}"):
                     cal = ss.get(f"anec_cal_{k}_{n}")
                     bien = (ss.get(f"anec_bien_{k}_{n}") or "").strip()
                     mej = (ss.get(f"anec_mej_{k}_{n}") or "").strip()
-                    if not cal or not (bien or mej):
+                    if not (bien or mej):
                         faltan.append(comp)
                     items.append({"competencia": comp, "calificacion": cal, "bien": bien, "mejorar": mej})
                 if not elegidas:
                     st.warning("Select at least one competency.", icon=":material/edit_note:")
                 elif faltan:
-                    st.warning("Add a rating and at least one comment for: " + ", ".join(faltan) + ".",
+                    st.warning("Add at least one comment for: " + ", ".join(faltan) + ".",
                                icon=":material/edit_note:")
                 else:
                     guardar({"items": items}, f"Anecdote sent to {comun.primer_nombre(para)}.")
@@ -154,9 +157,14 @@ with st.container(key=f"tarjeta_{tipo}"):
                 ss[f"q_tri_{n}"] = pref                  # viene de una solicitud con trimestre
             ss.setdefault(f"q_tri_{n}", comun.trimestre_actual())
             trimestre = st.selectbox("Quarter", trimestres, key=f"q_tri_{n}")
+        avance = st.empty()     # se llena al final, con las respuestas de esta corrida
         respuestas = {}
         for i, preg in enumerate(comun.PREGUNTAS_Q, start=1):
-            comun.html(f'<div class="fb-preg"><span class="n">{i}</span>{preg["titulo"]}</div>')
+            clave = preg["clave"]
+            hecha = bool((ss.get(f"q_{clave}_{n}") or "").strip()) and (
+                not preg.get("con_competencia") or bool(ss.get(f"q_{clave}_comp_{n}")))
+            circulo = '<span class="n ok">✓</span>' if hecha else f'<span class="n">{i}</span>'
+            comun.html(f'<div class="fb-preg">{circulo}{preg["titulo"]}</div>')
             if preg.get("con_competencia"):
                 c1, _ = st.columns([1, 2])
                 respuestas[preg["clave"] + "_comp"] = c1.selectbox(
@@ -164,6 +172,19 @@ with st.container(key=f"tarjeta_{tipo}"):
                     placeholder="Select a competency", label_visibility="collapsed")
             respuestas[preg["clave"]] = st.text_area(preg["titulo"], key=f"q_{preg['clave']}_{n}", height=100,
                                                      placeholder=preg["ayuda"], label_visibility="collapsed")
+        listas = sum(bool((respuestas[p["clave"]] or "").strip())
+                     and (not p.get("con_competencia") or bool(respuestas[p["clave"] + "_comp"]))
+                     for p in comun.PREGUNTAS_Q)
+        total = len(comun.PREGUNTAS_Q)
+        colores = ["#ED1C24", "#F58120", "#FFCB05", "#3BB54A", comun.P["verde"]]
+        segmentos = "".join(
+            f'<span style="background:{colores[min(i, len(colores) - 1)] if i < listas else "#E9EDF3"}"></span>'
+            for i in range(total))
+        frase = ("Ready to submit" if listas == total else
+                 "Let's get started" if listas == 0 else f"{total - listas} to go")
+        with avance:
+            comun.html(f'<div class="fb-avance"><div class="seg">{segmentos}</div>'
+                       f'<span class="t">{listas} of {total} answered · {frase}</span></div>')
         st.divider()
         _, b = st.columns([3, 1])
         if b.button("Submit quarterly", width="stretch", key="enviar_q", type="primary"):
@@ -177,3 +198,35 @@ with st.container(key=f"tarjeta_{tipo}"):
                     guardar({"trimestre": trimestre,
                              "respuestas": {k: (v.strip() if isinstance(v, str) else v) for k, v in respuestas.items()}},
                             f"Quarterly check-in ({trimestre}) sent for {comun.primer_nombre(para)}.")
+
+# =========================================================================
+# Historial de estrellitas (solo en Recognition): cada reconocimiento = 1 ★
+# =========================================================================
+if tipo == "recognition":
+    st.write("")
+    with st.container(key="tarjeta_estrellas"):
+        conteo = comun.estrellas_por_persona()
+        comun.html('<div class="fb-etiqueta">Star history</div>'
+                   '<p class="fb-titulo chico">Every recognition received earns a star</p>'
+                   f'<p class="fb-sub">{sum(conteo.values())} stars given across the team so far.</p>')
+        izq, der = st.columns([1.1, 1], gap="large")
+        with izq:
+            filas = []
+            for pos, (correo, estrellas) in enumerate(conteo.items(), start=1):
+                clase = " yo" if correo == yo else ""
+                quien = escape(comun.nombre(correo)) + (" (you)" if correo == yo else "")
+                filas.append(f'<div class="fb-star-fila{clase}"><span class="pos">#{pos}</span>'
+                             f'<div><b>{quien}</b><div style="font-size:12px;color:#595959">'
+                             f'{escape(comun.puesto(correo))}</div></div>'
+                             f'{comun.estrellas_html(estrellas)}<span class="n">{estrellas}</span></div>')
+            comun.html("".join(filas))
+        with der:
+            st.markdown("**Latest stars**")
+            recientes = sorted([f for f in almacen.cargar()["feedback"] if f["tipo"] == "recognition"],
+                               key=lambda f: f["fecha"], reverse=True)[:6]
+            if not recientes:
+                st.caption("No recognitions yet. Be the first one!")
+            for f in recientes:
+                comun.html(f'<div class="fb-cita" style="border-left-color:{comun.P["amarillo"]}">'
+                           f'<b>★ {escape(comun.nombre(f["para"]))} · {escape(f["competencia"])}</b>'
+                           f'from {escape(comun.nombre(f["de"]))} · {comun.fecha_bonita(f["fecha"])}</div>')

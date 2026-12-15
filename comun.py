@@ -199,6 +199,33 @@ button[data-variant][aria-checked="true"] p {{ color:{P['blanco']} !important; }
 .fb-leyenda i {{ display:inline-block; width:12px; height:3px; background:{P['naranja']}; vertical-align:middle;
     margin-right:6px; }}
 
+/* Estrellitas de reconocimiento */
+.fb-estrellas {{ color:{P['amarillo']}; font-size:20px; letter-spacing:2px; white-space:nowrap; }}
+.fb-estrellas i {{ color:#C9D1DD; font-style:normal; }}
+.fb-estrellas .mas {{ font-size:13px; color:{P['gris_texto']}; letter-spacing:0; margin-left:4px; }}
+.fb-star-fila {{ display:grid; grid-template-columns: 34px 1fr auto 40px; align-items:center; gap:12px; padding:9px 0;
+    border-top:1px solid #E8ECF2; }}
+.fb-star-fila:first-child {{ border-top:none; }}
+.fb-star-fila .pos {{ font-weight:700; color:{P['gris_texto']}; font-size:14px; }}
+.fb-star-fila .n {{ font-size:22px; font-weight:700; text-align:right; }}
+.fb-star-fila.yo {{ background:#FFF8E1; border-radius:8px; padding-left:8px; padding-right:8px; }}
+
+/* Indicador de avance del quarterly: 5 segmentos con los colores de las franjas */
+.fb-avance {{ display:flex; align-items:center; gap:14px; margin: 8px 0 4px; }}
+.fb-avance .seg {{ display:flex; gap:6px; flex:1; }}
+.fb-avance .seg span {{ flex:1; height:10px; border-radius:999px; background:#E9EDF3; transition: background .3s; }}
+.fb-avance .t {{ font-size:14px; font-weight:700; white-space:nowrap; }}
+.fb-preg .n.ok {{ background:{P['verde']}; color:{P['blanco']}; }}
+
+/* Escalera de roles (career path) */
+.fb-escalera {{ display:flex; gap:4px; flex-wrap:wrap; margin: 6px 0 4px; }}
+.fb-escalera span {{ font-size:12px; padding:5px 10px; border-radius:999px; background:#EEF1F6; color:{P['gris_texto']}; }}
+.fb-escalera span.hecho {{ background:{AZUL_SUAVE}; color:{P['marino']}; }}
+.fb-escalera span.yo {{ background:{P['marino']}; color:{P['blanco']}; font-weight:700; }}
+.fb-escalera span.meta {{ background:{P['blanco']}; color:{P['naranja']}; border:1.5px solid {P['naranja']}; font-weight:700; }}
+.fb-lista {{ margin:4px 0 8px 0; padding-left:18px; }}
+.fb-lista li {{ font-size:14px; margin:3px 0; }}
+
 /* Calificación en círculo (tabla por feedback) */
 .fb-cal {{ display:inline-flex; width:30px; height:30px; border-radius:50%; align-items:center; justify-content:center;
     font-weight:700; font-size:14px; color:{P['blanco']}; }}
@@ -397,24 +424,140 @@ def promedio_general(anecdotas: list[dict]) -> float | None:
     return sum(todas) / len(todas) if todas else None
 
 
-def barras_promedio(prom: dict[str, tuple[float | None, int]]) -> None:
-    """Barritas horizontales: una por competencia, escala de 1 a 5,
-    con una línea naranja en 3 (= cumple con lo esperado para su rol)."""
+def texto_escala() -> str:
+    """Markdown con la escala 1-5 (para los íconos "?")."""
+    return "\n".join(f"- **{v} · {ESCALA[v]}**: {ESCALA_DETALLE.get(v, '')}" for v in ESCALA)
+
+
+def ayuda_valores(key: str) -> None:
+    """Ícono "?" que abre todos los valores (competencias) y cómo se califican."""
+    with st.popover("", icon=":material/help:", type="tertiary", key=key,
+                    help="What do the values and ratings mean?"):
+        st.markdown("**How ratings work**")
+        st.markdown("Each competency is rated from 1 to 5 against what the Progression Framework "
+                    "expects for the person's role and level. **3 means they meet it.** "
+                    "Averages are the mean of every rating received; they don't add up over time.")
+        st.markdown(texto_escala())
+        st.markdown("**The NPNA competencies**")
+        st.markdown("\n".join(f"- **{c}**: {DESCRIPCION[c]}" for c in COMPETENCIAS))
+
+
+def titulo_con_ayuda(etiqueta: str, titulo: str, key: str) -> None:
+    """Etiqueta + título de tarjeta con el ícono "?" de valores a la derecha."""
+    a, b = st.columns([12, 1], vertical_alignment="top")
+    with a:
+        eti = f'<div class="fb-etiqueta">{etiqueta}</div>' if etiqueta else ""
+        html(f'{eti}<p class="fb-titulo chico">{titulo}</p>')
+    with b:
+        ayuda_valores(key)
+
+
+# ---------------------------------------------------------------------------
+# Estrellitas de reconocimiento: cada Recognition recibido = 1 estrella
+# ---------------------------------------------------------------------------
+def estrellas_por_persona() -> dict[str, int]:
+    datos = almacen.cargar()
+    conteo = {c: 0 for c in EMPLEADOS}
+    for f in datos["feedback"]:
+        if f["tipo"] == "recognition" and f["para"] in conteo:
+            conteo[f["para"]] += 1
+    return dict(sorted(conteo.items(), key=lambda kv: (-kv[1], nombre(kv[0]))))
+
+
+def estrellas_html(n: int, maximo: int = 10) -> str:
+    llenas = "★" * min(n, maximo)
+    extra = f'<span class="mas">+{n - maximo}</span>' if n > maximo else ""
+    return f'<span class="fb-estrellas">{llenas or "<i>☆</i>"}{extra}</span>'
+
+
+# ---------------------------------------------------------------------------
+# Gráfica "Average by competency": barra = promedio, puntos = cada calificación
+# ---------------------------------------------------------------------------
+def tabla_calificaciones(anecdotas: list[dict]):
+    """Una fila por calificación recibida (para la gráfica)."""
+    import pandas as pd
+
     filas = []
-    meta = (3 - 1) / 4 * 100
-    for comp, (valor, n) in prom.items():
-        if valor is None:
-            filas.append(f'<div class="fb-barra vacia"><div class="n">{escape(comp)}<span>No ratings yet</span></div>'
-                         f'<div class="pista"><div class="meta" style="left:{meta}%"></div></div><div class="v">–</div></div>')
-            continue
-        ancho = max(3, (valor - 1) / 4 * 100)
-        filas.append(
-            f'<div class="fb-barra"><div class="n">{escape(comp)}<span>{n} rating{"s" if n != 1 else ""}</span></div>'
-            f'<div class="pista"><div class="relleno" style="width:{ancho}%"></div>'
-            f'<div class="meta" style="left:{meta}%"></div></div>'
-            f'<div class="v" style="color:{color_calif(valor)}">{valor:.1f}</div></div>')
-    eje = "".join(f"<span>{i}</span>" for i in range(1, 6))
-    html(f'<div class="fb-barras">{"".join(filas)}'
-         f'<div class="fb-eje"><span></span><div class="marcas">{eje}</div><span></span></div></div>'
-         f'<div class="fb-leyenda"><i></i>3 = Meets expectations for their role. '
-         f'Scale: 1 {ESCALA[1]} · 5 {ESCALA[5]}.</div>')
+    for f in anecdotas:
+        for it in f.get("items", []):
+            if not it.get("calificacion"):
+                continue
+            texto = " · ".join(t for t in [
+                f"Doing well: {it['bien']}" if it.get("bien") else "",
+                f"To improve: {it['mejorar']}" if it.get("mejorar") else ""] if t)
+            filas.append({
+                "id": f"{f['id']}|{it['competencia']}", "competencia": it["competencia"],
+                "calificacion": it["calificacion"],
+                "valor": f"{it['calificacion']} · {ESCALA[it['calificacion']]}",
+                "periodo": trimestre_de(f["fecha"]), "fecha": fecha_bonita(f["fecha"]),
+                "de": nombre(f["de"]),
+                "anecdota": texto if len(texto) <= 220 else texto[:217] + "…",
+            })
+    return pd.DataFrame(filas)
+
+
+def grafica_competencias(anecdotas: list[dict], key: str):
+    """Barra horizontal por competencia con el promedio y, encima, cada calificación
+    individual como un punto semitransparente. Al pasar el cursor se ve el detalle;
+    al hacer clic se selecciona (la página muestra la anécdota completa)."""
+    import altair as alt
+    import pandas as pd
+
+    cal = tabla_calificaciones(anecdotas)
+    prom = []
+    for c in COMPETENCIAS:
+        v = cal.loc[cal["competencia"] == c, "calificacion"] if not cal.empty else []
+        n = len(v)
+        prom.append({"competencia": c, "base": 1, "fin": 5,
+                     "promedio": float(v.mean()) if n else None, "n": n,
+                     "etiqueta": f"{v.mean():.1f}" if n else "–",
+                     "color": color_calif(v.mean()) if n else P["gris_suave"],
+                     "ratings": f"{n} rating{'s' if n != 1 else ''}"})
+    prom = pd.DataFrame(prom)
+
+    # Separa un poco los puntos que tienen el mismo valor para que se vean todos
+    if not cal.empty:
+        cal["k"] = cal.groupby(["competencia", "calificacion"]).cumcount()
+        cal["x"] = cal["calificacion"] + (cal["k"] - cal.groupby(["competencia", "calificacion"])["k"]
+                                          .transform("max") / 2) * 0.09
+
+    y = alt.Y("competencia:N", sort=COMPETENCIAS, title=None,
+              axis=alt.Axis(labelFontSize=14, labelFontWeight="bold", labelColor=P["marino"],
+                            labelLimit=260, labelPadding=12, ticks=False, domain=False))
+    x_esc = alt.Scale(domain=[1, 5.45], nice=False)
+    eje_x = alt.Axis(values=[1, 2, 3, 4, 5], format="d", title=None, grid=False, labelFontSize=12,
+                     labelColor=P["gris_texto"], domain=False, ticks=False)
+
+    pista = alt.Chart(prom).mark_bar(cornerRadius=11, height=22, color="#E9EDF3").encode(
+        y=y, x=alt.X("base:Q", scale=x_esc, axis=eje_x), x2="fin:Q",
+        tooltip=[alt.Tooltip("competencia:N", title="Competency"), alt.Tooltip("ratings:N", title="Ratings")])
+    barra = alt.Chart(prom).transform_filter("datum.n > 0").mark_bar(
+        cornerRadius=11, height=22, color=P["marino"]).encode(
+        y=y, x=alt.X("base:Q", scale=x_esc, axis=eje_x), x2="promedio:Q",
+        tooltip=[alt.Tooltip("competencia:N", title="Competency"),
+                 alt.Tooltip("promedio:Q", title="Average", format=".1f"),
+                 alt.Tooltip("ratings:N", title="Ratings")])
+    meta = alt.Chart(pd.DataFrame({"x": [3]})).mark_rule(
+        color=P["naranja"], strokeDash=[4, 3], strokeWidth=2).encode(x=alt.X("x:Q", scale=x_esc))
+    valor = alt.Chart(prom).mark_text(align="right", fontSize=20, fontWeight="bold", dx=0).encode(
+        y=y, x=alt.datum(5.45), text="etiqueta:N", color=alt.Color("color:N", scale=None))
+    capas = [pista, barra, meta, valor]
+
+    if not cal.empty:
+        sel = alt.selection_point(name="calificacion", fields=["id"], on="click")
+        puntos = alt.Chart(cal).mark_circle(size=190, stroke=P["blanco"], strokeWidth=1.5).encode(
+            y=y, x=alt.X("x:Q", scale=x_esc),
+            color=alt.value(P["naranja"]),
+            opacity=alt.condition(sel, alt.value(0.6), alt.value(0.25)),
+            tooltip=[alt.Tooltip("valor:N", title="Rating"), alt.Tooltip("periodo:N", title="Period"),
+                     alt.Tooltip("fecha:N", title="Date"), alt.Tooltip("de:N", title="From"),
+                     alt.Tooltip("competencia:N", title="Competency"),
+                     alt.Tooltip("anecdota:N", title="Anecdote")],
+        ).add_params(sel)
+        capas.append(puntos)
+
+    grafica = alt.layer(*capas).properties(height=6 * 58).configure_view(stroke=None).configure(
+        font="Questrial")
+    return st.altair_chart(grafica, key=key, on_select="rerun" if not cal.empty else "ignore",
+                           selection_mode="calificacion" if not cal.empty else None,
+                           alt="Average rating by competency, with each individual rating as a dot")
