@@ -89,21 +89,20 @@ def tarjeta_anecdota(f: dict, solo: str | None = None) -> str:
 
 
 def css_colores_competencias() -> str:
-    """Píldoras de competencias (st.pills): la seleccionada toma el degradado de su competencia,
-    y cada una lleva un puntito de su color."""
+    """Píldoras de competencias (st.pills): todas llevan el degradado de su competencia de fondo,
+    como las píldoras de las tarjetas. Las no elegidas se ven tenues; la elegida, completa y con ✓."""
     reglas = []
     for k, comp in enumerate(COMPETENCIAS, start=1):
         sel = (f'[data-testid="stButtonGroup"]:has(button[data-variant="pills"]) '
                f'button[data-variant="pills"]:nth-of-type({k})')
-        reglas.append(f'{sel}::before {{ content:""; width:9px; height:9px; border-radius:50%; margin-right:8px;'
-                      f' background:{color_comp(comp, 1)}; display:inline-block; }}')
-        reglas.append(f'{sel}[aria-pressed="true"], {sel}[data-selected="true"] '
-                      f'{{ background:{grad_comp(comp)} !important; border-color:{color_comp(comp)} !important; }}')
-        reglas.append(f'{sel}[aria-pressed="true"]::before, {sel}[data-selected="true"]::before '
-                      f'{{ background:#FFFFFF; }}')
-        if comp in TEXTO_SOBRE:
-            reglas.append(f'{sel}[aria-pressed="true"] p, {sel}[data-selected="true"] p '
-                          f'{{ color:{TEXTO_SOBRE[comp]} !important; }}')
+        texto = TEXTO_SOBRE.get(comp, "#FFFFFF")
+        on = f'{sel}[aria-pressed="true"], {sel}[data-selected="true"]'
+        reglas.append(f'{sel} {{ background:{grad_comp(comp)} !important; border:2px solid transparent !important;'
+                      f' opacity:.72; transition:opacity .15s, box-shadow .15s; }}')
+        reglas.append(f'{sel} p {{ color:{texto} !important; font-weight:600; }}')
+        reglas.append(f'{sel}:hover {{ opacity:.9; }}')
+        reglas.append(f'{on} {{ opacity:1; box-shadow:0 0 0 2px #FFFFFF, 0 0 0 4px {color_comp(comp)}; }}')
+        reglas.append(f'{on} p::before {{ content:"✓ "; }}')
     for i, comp in enumerate(COMPETENCIAS):
         # Tarjeta de la competencia en Anecdote y fila en Career path: franja de su color a la izquierda
         reglas.append(f'.st-key-compcab_{i} {{ box-shadow: inset 6px 0 0 {color_comp(comp)}; }}')
@@ -293,20 +292,20 @@ textarea {{ resize: none !important; }}
     white-space:nowrap; letter-spacing:.2px; }}
 .fb-puntos {{ display:inline-flex; gap:4px; vertical-align:middle; }}
 .fb-puntos i {{ width:11px; height:11px; min-width:11px; flex:0 0 11px; aspect-ratio:1/1; border-radius:50%; background:#E3E7EE; display:inline-block; }}
-.fb-anec {{ background:{P['blanco']}; border:1px solid #DFE4EC; border-radius:14px; overflow:hidden; height:100%; }}
+.fb-anec {{ background:{P['blanco']}; border:1px solid #DFE4EC; border-radius:14px; overflow:hidden; margin-bottom:28px; }}
 .fb-anec .franja {{ height:6px; display:flex; }}
 .fb-anec .franja span {{ flex:1; }}
-.fb-anec .cab {{ display:flex; align-items:center; gap:12px; padding:14px 18px 6px; }}
+.fb-anec .cab {{ display:flex; align-items:center; gap:14px; padding:20px 24px 14px; }}
 .fb-anec .av {{ width:38px; height:38px; border-radius:50%; background:{P['marino']}; color:{P['blanco']};
     display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; flex:0 0 38px; }}
 .fb-anec .quien {{ font-weight:700; font-size:15px; line-height:1.2; }}
 .fb-anec .cuando {{ font-size:12px; color:{P['gris_texto']}; }}
-.fb-anec .item {{ padding:10px 18px 12px; border-top:1px solid #EEF1F5; }}
+.fb-anec .item {{ padding:18px 24px 20px; border-top:1px solid #EEF1F5; }}
 .fb-anec .item:first-of-type {{ border-top:none; }}
 .fb-anec .fila {{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }}
 .fb-anec .v {{ font-size:12px; color:{P['gris_texto']}; display:flex; align-items:center; gap:8px; }}
 .fb-anec .v b {{ font-size:16px; }}
-.fb-anec .txt {{ font-size:14px; margin-top:8px; padding-left:10px; border-left:3px solid; line-height:1.45; }}
+.fb-anec .txt {{ font-size:14px; margin-top:14px; padding-left:10px; border-left:3px solid; line-height:1.55; }}
 .fb-anec .txt small {{ display:block; font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase;
     margin-bottom:1px; }}
 
