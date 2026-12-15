@@ -20,8 +20,7 @@ izq, der = st.columns([1.15, 1], gap="medium")
 
 # --- Pedir feedback --------------------------------------------------------
 with izq, st.container(key="tarjeta_pedir"):
-    comun.html('<div class="fb-etiqueta">Ask for feedback</div>'
-               '<p class="fb-titulo chico">Who would you like to hear from?</p>')
+    comun.html('<p class="fb-titulo chico">Send request</p>')
     personas = st.multiselect("People", comun.colegas(yo), key=f"sol_personas_{n}",
                               placeholder="Choose one or more people", format_func=comun.etiqueta_persona)
     # Solo Anecdote y Quarterly se piden; Recognition es espontáneo y no lleva solicitud.
@@ -29,7 +28,6 @@ with izq, st.container(key="tarjeta_pedir"):
     ss.setdefault(f"sol_tipo_{n}", comun.TIPOS["anecdote"]["nombre"])
     tipo_nombre = st.segmented_control("Type of feedback", list(tipos), key=f"sol_tipo_{n}")
     tipo = tipos.get(tipo_nombre or "", "anecdote")
-    st.caption(comun.TIPOS[tipo]["cuando"])
     trimestre = None
     if tipo == "quarterly":
         trimestres = comun.trimestres_disponibles()
