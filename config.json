@@ -4,12 +4,12 @@
   "dominio_permitido": "npna.com",
 
   "competencias": [
-    {"nombre": "Passion for Client Service", "descripcion": "Puts the client at the center, anticipates their needs and delivers with care and quality."},
-    {"nombre": "Business Acumen", "descripcion": "Understands how the client's business and NPNA's business work, and decides with that in mind."},
-    {"nombre": "Leadership", "descripcion": "Serves, develops and empowers others, guiding with a clear vision and empathy."},
-    {"nombre": "Agility", "descripcion": "Adapts quickly to change, learns fast and finds solutions under uncertainty."},
-    {"nombre": "Technical Capabilities", "descripcion": "Masters the tools a project requires and the knowledge to be an advisor of value to the client."},
-    {"nombre": "NPNA Development", "descripcion": "Helps NPNA grow: internal initiatives, knowledge sharing and culture."}
+    {"nombre": "Passion for Client Service", "descripcion": "Builds a relationship with our clients based on trust, accompanying their transformation endeavors and providing an unrivaled collaborative experience."},
+    {"nombre": "Business Acumen", "descripcion": "Deep understanding of the client, the factors impacting their business, and the industry it operates in."},
+    {"nombre": "Leadership", "descripcion": "Develops self as a leader who serves, develops, and empowers others to become the best professional they can be by guiding with a clear vision and empathy towards others."},
+    {"nombre": "Agility", "descripcion": "Assesses and changes course quickly by adapting to new situations with a positive attitude and maintaining focus on what is best for the client."},
+    {"nombre": "Technical Capabilities", "descripcion": "Understanding of the tools required to perform a project and the appropriate knowledge to be an advisor of value to the client."},
+    {"nombre": "NPNA Development", "descripcion": "Participates, develops, and leads activities, trainings and initiatives to execute NPNA's strategy and drive personal growth."}
   ],
 
   "escala": {
@@ -20,6 +20,7 @@
     "5": "Well above expectations"
   },
 
+  "_nota_competencias": "Las definiciones de las competencias vienen del NPNA Competencies & Behaviors Handbook.",
   "_nota_escala": "Qué significa cada valor, comparado con lo que el Progression Framework espera del rol y nivel de la persona.",
   "escala_detalle": {
     "1": "Rarely shows the behaviors the Progression Framework expects for their role and level. Needs close guidance.",

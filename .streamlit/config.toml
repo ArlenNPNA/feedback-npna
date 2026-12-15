@@ -8,4 +8,5 @@ primaryColor = "#14214A"              # botones, radio seleccionado, foco
 backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#EFF1F5"  # fondo de tarjetas grises y barra lateral
 textColor = "#14214A"                 # azul marino de todo el texto
-font = "sans serif"
+# Questrial también en tablas editables (st.data_editor) y gráficas nativas
+font = "Questrial:https://fonts.googleapis.com/css2?family=Questrial&display=swap"

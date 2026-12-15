@@ -217,14 +217,27 @@ button[data-variant][aria-checked="true"] p {{ color:{P['blanco']} !important; }
 .fb-avance .t {{ font-size:14px; font-weight:700; white-space:nowrap; }}
 .fb-preg .n.ok {{ background:{P['verde']}; color:{P['blanco']}; }}
 
-/* Escalera de roles (career path) */
-.fb-escalera {{ display:flex; gap:4px; flex-wrap:wrap; margin: 6px 0 4px; }}
-.fb-escalera span {{ font-size:12px; padding:5px 10px; border-radius:999px; background:#EEF1F6; color:{P['gris_texto']}; }}
-.fb-escalera span.hecho {{ background:{AZUL_SUAVE}; color:{P['marino']}; }}
-.fb-escalera span.yo {{ background:{P['marino']}; color:{P['blanco']}; font-weight:700; }}
-.fb-escalera span.meta {{ background:{P['blanco']}; color:{P['naranja']}; border:1.5px solid {P['naranja']}; font-weight:700; }}
-.fb-lista {{ margin:4px 0 8px 0; padding-left:18px; }}
-.fb-lista li {{ font-size:14px; margin:3px 0; }}
+/* Career path: siguiente rol, barra de pasos Intern → Director y letras SMART */
+.fb-sigrol {{ display:flex; flex-direction:column; gap:6px; }}
+.fb-sigrol span {{ font-weight:700; font-size:15px; color:{P['marino']}; }}
+.fb-sigrol b {{ font-size:26px; color:{P['naranja']}; line-height:1.15; padding-top:2px; }}
+.fb-pasos {{ display:flex; gap:5px; margin-top:18px; }}
+.fb-pasos span {{ flex:1; height:8px; border-radius:999px; background:#E9EDF3; }}
+.fb-pasos span.hecho {{ background:{AZUL_SUAVE}; }}
+.fb-pasos span.yo {{ background:{P['marino']}; }}
+.fb-pasos span.meta {{ background:{P['naranja']}; }}
+.fb-pasos-t {{ display:flex; justify-content:space-between; font-size:12px; color:{P['gris_texto']}; margin-top:4px; }}
+.fb-meta-rol {{ border-left:3px solid {P['naranja']}; padding:2px 0 2px 14px; margin:14px 0 6px; font-size:16px; }}
+.fb-meta-rol span {{ display:block; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    color:{P['naranja']}; margin-bottom:2px; }}
+.fb-smart {{ text-align:center; }}
+.fb-smart b {{ display:flex; width:40px; height:40px; margin:0 auto 6px; border-radius:50%; background:{P['marino']};
+    color:{P['blanco']}; align-items:center; justify-content:center; font-size:18px; }}
+.fb-smart span {{ display:block; font-weight:700; font-size:14px; }}
+.fb-smart small {{ display:block; font-size:12px; color:{P['gris_texto']}; line-height:1.3; margin-top:2px; }}
+/* Pestañas del plan sin borde extra: la tarjeta va dentro */
+[class*="st-key-tarjeta_yo"], [class*="st-key-tarjeta_competencias"], [class*="st-key-tarjeta_metas"],
+[class*="st-key-tarjeta_cierre"] {{ margin-top: 4px; }}
 
 /* Calificación en círculo (tabla por feedback) */
 .fb-cal {{ display:inline-flex; width:30px; height:30px; border-radius:50%; align-items:center; justify-content:center;
@@ -429,17 +442,47 @@ def texto_escala() -> str:
     return "\n".join(f"- **{v} · {ESCALA[v]}**: {ESCALA_DETALLE.get(v, '')}" for v in ESCALA)
 
 
+def rol_sugerido(puesto_txt: str) -> str:
+    """Rol del Progression Framework más probable según el puesto del directorio."""
+    p = puesto_txt.lower()
+    for clave, rol in [("intern", "Intern"), ("director", "Director"), ("senior manager", "Sr. Manager"),
+                       ("manager", "Manager I"), ("lead", "Manager I"), ("senior", "Sr. Associate I"),
+                       ("analyst", "Associate I")]:
+        if clave in p:
+            return rol
+    return "Associate II"
+
+
+def rol_de(correo: str) -> str:
+    """Rol de la persona: el de su Career path si ya lo guardó; si no, el sugerido por su puesto."""
+    return almacen.leer_plan(correo).get("rol") or rol_sugerido(puesto(correo))
+
+
+def familia_de(rol: str) -> str:
+    return next(r["familia"] for r in PROGRESION["roles"] if r["rol"] == rol)
+
+
 def ayuda_valores(key: str) -> None:
-    """Ícono "?" que abre todos los valores (competencias) y cómo se califican."""
+    """Ícono "?": qué es cada competencia (Competencies & Behaviors Handbook),
+    qué se observa para calificarla en el rol de la persona y la escala 1-5."""
     with st.popover("", icon=":material/help:", type="tertiary", key=key,
-                    help="What do the values and ratings mean?"):
-        st.markdown("**How ratings work**")
-        st.markdown("Each competency is rated from 1 to 5 against what the Progression Framework "
-                    "expects for the person's role and level. **3 means they meet it.** "
-                    "Averages are the mean of every rating received; they don't add up over time.")
-        st.markdown(texto_escala())
-        st.markdown("**The NPNA competencies**")
-        st.markdown("\n".join(f"- **{c}**: {DESCRIPCION[c]}" for c in COMPETENCIAS))
+                    help="What does each competency mean and how is it rated?"):
+        familia = familia_de(rol_de(st.session_state.correo))
+        comps = PROGRESION["familias"][familia]["competencias"]
+        t_comp, t_escala = st.tabs(["Competencies", "Rating scale"])
+        with t_comp:
+            st.caption(f"Definitions from the Competencies & Behaviors Handbook. "
+                       f"Behaviors shown for your role family: **{familia}**.")
+            for c in COMPETENCIAS:
+                with st.expander(c):
+                    st.markdown(DESCRIPCION[c])
+                    st.markdown("**What we look for when rating it**")
+                    st.markdown("\n".join(f"- {x}" for x in comps[c][1:]))
+        with t_escala:
+            st.caption("Each competency is rated against what's expected for the person's role and level. "
+                       "3 means they meet it.")
+            for v in ESCALA:
+                st.markdown(f"**{v} · {ESCALA[v]}**  \n:gray[{ESCALA_DETALLE.get(v, '')}]")
 
 
 def titulo_con_ayuda(etiqueta: str, titulo: str, key: str) -> None:
