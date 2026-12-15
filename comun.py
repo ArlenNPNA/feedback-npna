@@ -379,8 +379,8 @@ textarea {{ resize: none !important; }}
 .st-key-kpi_rating [data-testid="stPopover"] button div[aria-hidden="true"] {{ display:none; }}
 
 /* Inicio: cada solicitud en su propio bloque */
-[class*="st-key-solicitud_"] {{ background:#F6F8FB; border:1px solid #E3E8F0; border-left:4px solid {P['azul']};
-    border-radius:10px; padding:12px 16px; margin-top:10px; }}
+[class*="st-key-solicitud_"] {{ background:{SOMBREADO}; border:none; border-left:4px solid {P['marino']};
+    border-radius:3px; padding:12px 16px; margin-top:10px; }}
 .fb-sol .tipo {{ font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:{P['azul']}; }}
 .fb-sol .de {{ font-size:14px; margin-top:4px; }}
 .fb-sol .de b {{ font-weight:700; }}
