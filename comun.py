@@ -437,6 +437,34 @@ textarea {{ resize: none !important; }}
     margin-bottom:8px; line-height:1.1; }}
 .fb-vbtn:hover .fb-vpop, .fb-vbtn:focus .fb-vpop {{ opacity:1; visibility:visible; transform:translate(-50%, 0); }}
 
+/* Respuestas del quarterly en My results: caja gris con la línea del color del circulito */
+.fb-resp {{ background:{SOMBREADO}; border-left:3px solid {P['marino']}; border-radius:0 8px 8px 0;
+    padding:12px 16px; margin:4px 0 14px 38px; font-size:15px; line-height:1.5; }}
+
+/* Feedback que di: lista con viñetas, cada uno separado */
+.fb-dados {{ list-style:none; padding:0; margin:10px 0 0; }}
+.fb-dados li {{ position:relative; padding:12px 0 14px 24px; border-bottom:1px solid #EEF1F5; }}
+.fb-dados li:last-child {{ border-bottom:none; }}
+.fb-dados li::before {{ content:""; position:absolute; left:4px; top:19px; width:9px; height:9px; border-radius:50%;
+    background:{P['marino']}; }}
+.fb-dados .cab {{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; font-size:15px; }}
+.fb-dados .tipo {{ font-size:12px; letter-spacing:.8px; text-transform:uppercase; color:{P['azul']}; }}
+.fb-dados .fecha {{ font-size:13px; color:{P['gris_texto']}; margin-left:auto; }}
+.fb-dados .det {{ display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }}
+
+/* Gráfica de avance al pasar el cursor por el trimestre actual */
+.st-key-qcard_actual {{ position:relative !important; overflow:visible !important; cursor:default; }}
+.st-key-qcard_actual [data-testid="stElementContainer"]:has(.fb-qgraf),
+.st-key-qcard_actual [data-testid="stMarkdownContainer"]:has(.fb-qgraf),
+.st-key-qcard_actual [data-testid="stMarkdown"]:has(.fb-qgraf) {{ position:static !important; }}
+.fb-qgraf {{ display:none; position:absolute; top:0; right:calc(100% + 14px); width:330px; background:#FFFFFF;
+    border-radius:12px; box-shadow:0 8px 26px rgba(20,33,74,.18); padding:14px 16px 8px; z-index:50;
+    pointer-events:none; animation:fb-aparece .2s ease; }}
+.fb-qgraf b {{ display:block; font-size:15px; color:{P['marino']}; }}
+.fb-qgraf span {{ display:block; font-size:12px; color:{P['gris_texto']}; margin-bottom:4px; }}
+.st-key-qcard_actual:hover .fb-qgraf {{ display:block; }}
+@keyframes fb-aparece {{ from {{ opacity:0; transform:translateX(6px); }} to {{ opacity:1; transform:none; }} }}
+
 /* Estrellitas de reconocimiento */
 .fb-estrellas {{ color:{P['amarillo']}; font-size:20px; letter-spacing:2px; white-space:nowrap; }}
 .fb-estrellas i {{ color:#C9D1DD; font-style:normal; }}
@@ -853,3 +881,28 @@ def grafica_competencias(anecdotas: list[dict], key: str):
     return st.altair_chart(grafica, key=key, on_select="rerun" if not cal.empty else "ignore",
                            selection_mode="calificacion" if not cal.empty else None,
                            alt="Average rating by competency, with each individual rating as a dot")
+
+def grafica_avance(serie: list[tuple[str, float | None]]) -> str:
+    """Gráfica de línea (SVG) con el promedio de cada trimestre; se muestra al pasar el cursor
+    por la tarjeta del trimestre actual."""
+    W, H, iz, de, ar, ab = 300, 150, 40, 28, 18, 28
+    n = len(serie)
+    x = lambda i: iz + (W - iz - de) * (i / (n - 1) if n > 1 else 0.5)          # noqa: E731
+    y = lambda v: ar + (H - ar - ab) * (5 - v) / 4                               # noqa: E731
+    punteada = ' stroke-dasharray="4 3"'
+    guias = "".join(f'<line x1="{iz}" x2="{W - de}" y1="{y(v)}" y2="{y(v)}" stroke="#E3E8F0"'
+                    f'{punteada if v == 3 else ""}/>'
+                    f'<text x="{iz - 8}" y="{y(v) + 4}" text-anchor="end" font-size="10" fill="#8A93A6">{v}</text>'
+                    for v in (1, 2, 3, 4, 5))
+    pts = [(x(i), y(v), v, q) for i, (q, v) in enumerate(serie) if v is not None]
+    linea = (f'<polyline points="{" ".join(f"{a:.1f},{b:.1f}" for a, b, _, _ in pts)}" fill="none" '
+             f'stroke="{P["marino"]}" stroke-width="2.5" stroke-linejoin="round"/>' if len(pts) > 1 else "")
+    puntos = "".join(f'<circle cx="{a:.1f}" cy="{b:.1f}" r="4.5" fill="{P["marino"]}"/>'
+                     f'<text x="{a:.1f}" y="{b - 9:.1f}" text-anchor="middle" font-size="11" font-weight="700" '
+                     f'fill="{P["marino"]}">{v:.1f}</text>' for a, b, v, _ in pts)
+    etiquetas = "".join(f'<text x="{x(i):.1f}" y="{H - 8}" text-anchor="middle" font-size="10" fill="#595959">'
+                        f'{q}</text>' for i, (q, _) in enumerate(serie))
+    vacio = ("" if pts else f'<text x="{W / 2}" y="{H / 2}" text-anchor="middle" font-size="12" '
+                            f'fill="#8A93A6">No ratings yet</text>')
+    return (f'<div class="fb-qgraf"><b>Your progress</b><span>Average rating per quarter</span>'
+            f'<svg viewBox="0 0 {W} {H}" width="100%">{guias}{linea}{puntos}{etiquetas}{vacio}</svg></div>')

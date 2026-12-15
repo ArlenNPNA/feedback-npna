@@ -104,12 +104,12 @@ with st.container(key="tarjeta_rol"):
                    f'<span style="color:{color_meta}">To reach {escape(siguiente)}</span>'
                    f'{escape(info["listo"])}</div>')
     with st.expander(f"What's expected as {rol}"):
-        st.markdown(f"*{info['foco']}*")
-        cols = st.columns(2, gap="large")
-        for n, (area, conductas) in enumerate(info["areas"].items()):
-            cols[n % 2].markdown(f"**{area}**\n" + "\n".join(f"- {x}" for x in conductas))
-        if info["medicion"]:
-            st.caption(f"How it's measured: {info['medicion']}")
+        # Solo unos bullets cortos: lo primero de cada área (y, si hay pocas áreas, lo siguiente),
+        # máximo 4. En las cadenas "A → B → C" se queda el primer paso.
+        areas = list(info["areas"].values())
+        cortos = [a[0] for a in areas if a] + [x for a in areas for x in a[1:]]
+        cortos = [x.split("→")[0].strip() for x in cortos][:4]
+        st.markdown("\n".join(f"- {x[:1].upper() + x[1:]}" for x in cortos))
 
 # =========================================================================
 # EL PLAN, EN PESTAÑAS

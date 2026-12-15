@@ -80,11 +80,7 @@ with tab_res:
 with tab_rec, st.container(key="tarjeta_rec"):
     comun.html('<div class="fb-etiqueta">Recognitions</div>'
                f'<p class="fb-titulo chico">{len(reconocimientos)} moments recognized</p>')
-    if reconocimientos:
-        conteo = {c: sum(f["competencia"] == c for f in reconocimientos) for c in comun.COMPETENCIAS}
-        comun.html('<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-                   "".join(comun.chip_comp(c, f" · {v}") for c, v in conteo.items() if v) + "</div>")
-    else:
+    if not reconocimientos:
         st.caption("No recognitions in this period yet.")
     for f in reconocimientos:
         comun.html(f'<div class="fb-cita" style="margin-top:14px;border-left-color:{comun.color_comp(f["competencia"], 1)}">'
@@ -107,6 +103,9 @@ with tab_q, st.container(key="tarjeta_quarters"):
                if s["para"] == yo and s["tipo"] == "quarterly" and s["estado"] == "pendiente"}
     hoy = comun.datetime.now(almacen.ZONA)
     anterior = None
+    # Promedio de cada trimestre, para la gráfica que aparece al pasar el cursor por el actual
+    serie = [(q, comun.promedio_general([f for f in todo if f["tipo"] == "anecdote"
+                                         and comun.trimestre_de(f["fecha"]) == q])) for q in lista_q]
     with st.container(horizontal=True, gap="medium"):
         for q in lista_q:
             anec_q = [f for f in todo if f["tipo"] == "anecdote" and comun.trimestre_de(f["fecha"]) == q]
@@ -123,12 +122,12 @@ with tab_q, st.container(key="tarjeta_quarters"):
             else:
                 avance_t, texto_t = 1.0, "Closed"
             if chk_q:
-                estado = '<span class="fb-chip ok">Check-in completed</span>'
+                estado = '<span class="fb-chip ok">Check-in done</span>'
             elif q in pedidas:
-                estado = '<span class="fb-chip pend">Check-in requested</span>'
+                estado = '<span class="fb-chip pend">Self check-in pending</span>'
             else:
                 estado = '<span class="fb-chip">No check-in yet</span>'
-            with st.container(border=True, width=230):
+            with st.container(border=True, width=230, key="qcard_actual" if q == actual else None):
                 st.metric(q + (" · current" if q == actual else ""),
                           f"{prom_q:.1f}" if prom_q is not None else "–",
                           delta=(f"{delta:+.1f} vs. previous" if delta is not None
@@ -139,7 +138,8 @@ with tab_q, st.container(key="tarjeta_quarters"):
                 st.progress(min(max(avance_t, 0.0), 1.0), text=texto_t)
                 comun.html(f'<div style="font-size:13px;color:#595959;margin:2px 0 8px">'
                            f'{len(anec_q)} anecdote{"s" if len(anec_q) != 1 else ""} · '
-                           f'{comun.estrellas_html(len(rec_q), 5)} {len(rec_q)}</div>{estado}')
+                           f'{comun.estrellas_html(len(rec_q), 5)} {len(rec_q)}</div>{estado}'
+                           + (comun.grafica_avance(serie) if q == actual else ""))
             if prom_q is not None:
                 anterior = prom_q
 
@@ -155,8 +155,8 @@ with tab_q, st.container(key="tarjeta_q"):
             for i, p in enumerate(comun.PREGUNTAS_Q, start=1):
                 comp = r.get(p["clave"] + "_comp")
                 extra = f' {comun.chip_comp(comp)}' if comp else ""
-                comun.html(f'<div class="fb-preg"><span class="n">{i}</span>{p["titulo"]}{extra}</div>'
-                           f'<div class="fb-cita">{escape(r.get(p["clave"], ""))}</div>')
+                comun.html(f'<div class="fb-preg"><span class="n ok">{i}</span>{p["titulo"]}{extra}</div>'
+                           f'<div class="fb-resp">{escape(r.get(p["clave"], ""))}</div>')
 
 # ---------------------------------------------------------------------------
 # Lo que yo he dado
@@ -168,14 +168,17 @@ with tab_dados, st.container(key="tarjeta_dados"):
                f'<p class="fb-titulo chico">{len(dados)} sent</p>')
     if not dados:
         st.caption("Feedback you give will show up here.")
+    filas = []
     for f in dados:
         if f["tipo"] == "recognition":
-            detalle = f["competencia"]
+            detalle = comun.chip_comp(f["competencia"])
         elif f["tipo"] == "anecdote":
-            detalle = ", ".join(f"{it['competencia']} ({it['calificacion']})" for it in f["items"])
+            detalle = " ".join(comun.chip_comp(it["competencia"], f" · {it['calificacion']}") for it in f["items"])
         else:
-            detalle = f["trimestre"]
-        comun.html(f'<div class="fb-fila"><div><span class="q">{escape(comun.nombre(f["para"]))}</span> '
-                   f'<span class="fb-chip">{comun.TIPOS[f["tipo"]]["nombre"]}</span>'
-                   f'<div class="m">{escape(detalle)}</div></div>'
-                   f'<div class="m">{comun.fecha_bonita(f["fecha"])}</div></div>')
+            detalle = f'<span class="fb-chip">{escape(f["trimestre"])}</span>'
+        filas.append(f'<li><div class="cab"><b>{escape(comun.nombre(f["para"]))}</b>'
+                     f'<span class="tipo">{comun.TIPOS[f["tipo"]]["nombre"]}</span>'
+                     f'<span class="fecha">{comun.fecha_bonita(f["fecha"])}</span></div>'
+                     f'<div class="det">{detalle}</div></li>')
+    if filas:
+        comun.html(f'<ul class="fb-dados">{"".join(filas)}</ul>')
