@@ -68,21 +68,40 @@ with st.container(key="tarjeta_rol"):
     i_rol = ROLES.index(rol)
     siguiente = ROLES[i_rol + 1] if i_rol + 1 < len(ROLES) else None
     with b:
+        color_meta = comun.color_rol(siguiente) if siguiente else comun.P["marino"]
         comun.html('<div class="fb-sigrol"><span>Next step</span>'
-                   f'<b>{escape(siguiente or "Top of the framework")}</b></div>')
+                   f'<b style="color:{color_meta}">{escape(siguiente or "Top of the framework")}</b></div>')
     with c:
         lider = st.selectbox("Your leader", comun.colegas(yo), key="icp_lider",
                              placeholder="Choose your leader", format_func=comun.nombre)
 
-    escalones = "".join(
-        f'<span class="{"yo" if r == rol else "meta" if r == siguiente else "hecho" if i < i_rol else ""}" '
-        f'title="{escape(r)}"></span>' for i, r in enumerate(ROLES))
+    # Barra: niveles alcanzados y el actual, sólidos con el color de su nivel;
+    # el objetivo, solo con el contorno de su color y relleno transparente.
+    def escalon(i: int, r: str) -> str:
+        col = comun.color_rol(r)
+        if i <= i_rol:
+            estilo = f"background:{col}"
+        elif r == siguiente:
+            return f'<span class="meta" title="{escape(r)}" style="border-color:{col};background:{col}26"></span>'
+        else:
+            estilo = ""
+        return f'<span title="{escape(r)}" style="{estilo}"></span>'
+
+    escalones = "".join(escalon(i, r) for i, r in enumerate(ROLES))
+    col_yo = comun.color_rol(rol)
+    leyenda = f'<span><i style="background:{col_yo}"></i>You are <b>{escape(rol)}</b></span>'
+    if siguiente:
+        col_meta = comun.color_rol(siguiente)
+        leyenda += (f'<span><i style="border:2px solid {col_meta};background:{col_meta}26"></i>'
+                    f'Goal <b>{escape(siguiente)}</b></span>')
     comun.html(f'<div class="fb-pasos">{escalones}</div>'
-               f'<div class="fb-pasos-t"><span>Intern</span><span>Director</span></div>')
+               f'<div class="fb-pasos-t"><span>Intern</span><span>Director</span></div>'
+               f'<div class="fb-leyenda">{leyenda}</div>')
 
     info = ROL[rol]
     if siguiente and info["listo"]:
-        comun.html(f'<div class="fb-meta-rol"><span>To reach {escape(siguiente)}</span>'
+        comun.html(f'<div class="fb-meta-rol" style="border-left-color:{color_meta}">'
+                   f'<span style="color:{color_meta}">To reach {escape(siguiente)}</span>'
                    f'{escape(info["listo"])}</div>')
     with st.expander(f"What's expected as {rol}"):
         st.markdown(f"*{info['foco']}*")

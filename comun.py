@@ -78,22 +78,49 @@ def puntos_calif(comp: str, valor: int) -> str:
     return f'<span class="fb-puntos">{llenos}{vacios}</span>'
 
 
-# Ícono de cada competencia (Material Symbols, la misma librería de íconos de Streamlit).
-# Si llegan los íconos oficiales de los valores, se cambian aquí.
-ICONO_COMP: dict[str, str] = {
-    "Passion for Client Service": "handshake",
-    "NPNA Development": "rocket_launch",
-    "Leadership": "emoji_people",
-    "Agility": "bolt",
-    "Business Acumen": "query_stats",
-    "Technical Capabilities": "construction",
+# Color de cada nivel del Career path (línea de carrera NPNA)
+COLOR_NIVEL: dict[str, str] = {
+    "Intern": "#006838",
+    "Associate": "#91BFDF",
+    "Sr. Associate": "#30819B",
+    "Manager": "#FCAF17",
+    "Sr. Manager": "#F58120",
+    "Director": "#C22026",
 }
 
 
+def color_rol(rol: str) -> str:
+    """'Associate II' → color de Associate; 'Sr. Associate I' → Sr. Associate, etc."""
+    for clave in ("Sr. Associate", "Sr. Manager", "Associate", "Manager", "Director", "Intern"):
+        if rol.startswith(clave):
+            return COLOR_NIVEL[clave]
+    return P["marino"]
+
+
+# Ícono de cada competencia: los círculos oficiales de "Our values" (assets/valores/*.png)
+ICONO_COMP: dict[str, str] = {
+    "Passion for Client Service": "passion",
+    "NPNA Development": "npna_development",
+    "Leadership": "leadership",
+    "Agility": "agility",
+    "Business Acumen": "business_acumen",
+    "Technical Capabilities": "technical",
+}
+
+
+@st.cache_data(show_spinner=False)
+def _icono_b64(archivo: str) -> str:
+    import base64
+    ruta = RAIZ / "assets" / "valores" / f"{archivo}.png"
+    return base64.b64encode(ruta.read_bytes()).decode() if ruta.exists() else ""
+
+
 def icono_comp(comp: str) -> str:
-    """Círculo con el degradado de la competencia y su ícono en blanco."""
-    return (f'<span class="fb-vicono" style="background:{grad_comp(comp, 135)}">'
-            f'<span class="ms">{ICONO_COMP.get(comp, "star")}</span></span>')
+    """Círculo del valor (anillo con su degradado e ícono), tal cual el de "Our values"."""
+    datos = _icono_b64(ICONO_COMP.get(comp, ""))
+    if not datos:
+        return f'<span class="fb-vicono" style="background:{grad_comp(comp, 135)}"></span>'
+    return f'<img class="fb-vicono" src="data:image/png;base64,{datos}" alt="{comp}">'
 
 
 def tarjetas_valores(anecdotas: list[dict], solo: str | None = None) -> str:
@@ -388,10 +415,8 @@ textarea {{ resize: none !important; }}
 .fb-valor:hover, .fb-valor:focus-within {{ z-index:20; }}
 .fb-vcab {{ display:flex; align-items:center; gap:14px; }}
 .fb-vcab .t {{ font-size:19px; font-weight:700; color:{P['marino']}; line-height:1.2; }}
-.fb-vicono {{ flex:0 0 52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; }}
-.fb-vicono .ms {{ font-family:"Material Symbols Rounded" !important; font-size:28px; color:#FFFFFF; line-height:1;
-    font-weight:normal; font-style:normal; letter-spacing:normal; text-transform:none; white-space:nowrap;
-    -webkit-font-feature-settings:"liga"; font-feature-settings:"liga"; }}
+.fb-vicono {{ flex:0 0 66px; width:66px; height:66px; border-radius:50%; display:block;
+    filter:drop-shadow(0 2px 4px rgba(20,33,74,.12)); }}
 .fb-vcal {{ display:flex; align-items:center; gap:8px; font-size:13px; color:{P['gris_texto']}; margin:14px 0 12px; }}
 .fb-vcal b {{ font-size:16px; color:{P['marino']}; }}
 .fb-vquien {{ background:{SOMBREADO}; border-radius:8px; padding:14px 16px; }}
@@ -435,10 +460,13 @@ textarea {{ resize: none !important; }}
 .fb-sigrol span {{ font-weight:700; font-size:15px; color:{P['marino']}; }}
 .fb-sigrol b {{ font-size:26px; color:{P['naranja']}; line-height:1.15; padding-top:2px; }}
 .fb-pasos {{ display:flex; gap:5px; margin-top:18px; }}
-.fb-pasos span {{ flex:1; height:8px; border-radius:999px; background:#E9EDF3; }}
-.fb-pasos span.hecho {{ background:{AZUL_SUAVE}; }}
-.fb-pasos span.yo {{ background:{P['marino']}; }}
-.fb-pasos span.meta {{ background:{P['naranja']}; }}
+.fb-pasos span {{ flex:1; height:10px; border-radius:999px; background:#E9EDF3; }}
+.fb-pasos span {{ box-sizing:border-box; }}
+.fb-pasos span.meta {{ border:2px solid; }}
+.fb-leyenda {{ display:flex; gap:22px; flex-wrap:wrap; font-size:13px; color:{P['gris_texto']}; margin-top:8px; }}
+.fb-leyenda span {{ display:inline-flex; align-items:center; gap:8px; }}
+.fb-leyenda i {{ display:inline-block; width:22px; height:10px; border-radius:999px; box-sizing:border-box; }}
+.fb-leyenda b {{ color:{P['marino']}; font-weight:700; }}
 .fb-pasos-t {{ display:flex; justify-content:space-between; font-size:12px; color:{P['gris_texto']}; margin-top:4px; }}
 .fb-meta-rol {{ border-left:3px solid {P['naranja']}; padding:2px 0 2px 14px; margin:14px 0 6px; font-size:16px; }}
 .fb-meta-rol span {{ display:block; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
