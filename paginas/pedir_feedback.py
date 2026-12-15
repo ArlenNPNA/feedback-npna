@@ -39,20 +39,23 @@ with izq, st.container(key="tarjeta_pedir"):
 # --- Lo que te piden a ti -----------------------------------------------------
 with der, st.container(key="tarjeta_para_mi"):
     pendientes = comun.solicitudes_para(yo)
-    comun.html('<div class="fb-etiqueta">Requests for you</div>'
-               f'<p class="fb-titulo chico">{len(pendientes) or "No"} pending</p>')
+    cuenta = (f'<span class="fb-chip pend">{len(pendientes)} pending</span>' if pendientes
+              else '<span class="fb-chip ok">All done</span>')
+    comun.html(f'<p class="fb-titulo chico" style="display:flex;align-items:center;gap:10px">'
+               f'Requests for you {cuenta}</p>')
     if not pendientes:
         st.caption("You're all caught up.")
     for s in pendientes:
-        a, b = st.columns([2, 1.1], vertical_alignment="center")
-        detalle = comun.TIPOS[s["tipo"]]["nombre"] + (f" · {s['trimestre']}" if s.get("trimestre") else "")
-        msg = f'<div style="font-size:14px;margin-top:2px">“{escape(s["mensaje"])}”</div>' if s["mensaje"] else ""
-        a.markdown(f'<div style="padding:6px 0"><b>{escape(comun.nombre(s["de"]))}</b> '
-                   f'<span class="fb-chip">{detalle}</span>'
-                   f'<div style="font-size:13px;color:#595959">{comun.fecha_bonita(s["fecha"])}</div>{msg}</div>',
-                   unsafe_allow_html=True)
-        if b.button("Respond", key=f"resp_{s['id']}", width="stretch"):
-            comun.ir_a_dar_feedback(s["tipo"], para=s["de"], solicitud=s)
+        with st.container(key=f"solicitud_{s['id']}"):
+            a, b = st.columns([2, 1.1], vertical_alignment="center")
+            detalle = comun.TIPOS[s["tipo"]]["nombre"] + (f" · {s['trimestre']}" if s.get("trimestre") else "")
+            msg = f'<div class="msg">“{escape(s["mensaje"])}”</div>' if s["mensaje"] else ""
+            with a:
+                comun.html(f'<div class="fb-sol"><div class="tipo">{escape(detalle)}</div>'
+                           f'<div class="de"><b>{escape(comun.nombre(s["de"]))}</b> · '
+                           f'{comun.fecha_bonita(s["fecha"])}</div>{msg}</div>')
+            if b.button("Respond", key=f"resp_{s['id']}", width="stretch"):
+                comun.ir_a_dar_feedback(s["tipo"], para=s["de"], solicitud=s)
 
 # --- Lo que tú has pedido ----------------------------------------------------
 st.write("")
@@ -60,19 +63,22 @@ with st.container(key="tarjeta_enviadas"):
     mias = sorted([s for s in almacen.cargar()["solicitudes"]
                    if s["de"] == yo and s["tipo"] in comun.TIPOS_SOLICITUD],
                   key=lambda s: s["fecha"], reverse=True)
-    comun.html('<div class="fb-etiqueta">Requests you sent</div>'
-               f'<p class="fb-titulo chico">{len(mias)} request{"s" if len(mias) != 1 else ""}</p>')
+    comun.html(f'<p class="fb-titulo chico" style="display:flex;align-items:center;gap:10px">Requests you sent '
+               f'<span class="fb-chip">{len(mias)}</span></p>')
     if not mias:
         st.caption("Requests you send will show up here with their status.")
     for s in mias:
-        a, b, c = st.columns([2.6, 1, 0.8], vertical_alignment="center")
-        detalle = comun.TIPOS[s["tipo"]]["nombre"] + (f" · {s['trimestre']}" if s.get("trimestre") else "")
-        a.markdown(f'<b>{escape(comun.nombre(s["para"]))}</b> <span class="fb-chip">{detalle}</span> '
-                   f'<span style="font-size:13px;color:#595959">&nbsp;{comun.fecha_bonita(s["fecha"])}</span>',
-                   unsafe_allow_html=True)
         listo = s["estado"] == "completada"
-        b.markdown(f'<span class="fb-chip {"ok" if listo else "pend"}">{"Completed" if listo else "Pending"}</span>',
-                   unsafe_allow_html=True)
-        if not listo and c.button("Cancel", key=f"can_{s['id']}", type="secondary"):
-            almacen.cancelar_solicitud(s["id"])
-            st.rerun()
+        with st.container(key=f"solicitud_env_{s['id']}"):
+            a, b, c = st.columns([2.6, 1, 0.8], vertical_alignment="center")
+            detalle = comun.TIPOS[s["tipo"]]["nombre"] + (f" · {s['trimestre']}" if s.get("trimestre") else "")
+            msg = f'<div class="msg">“{escape(s["mensaje"])}”</div>' if s.get("mensaje") else ""
+            with a:
+                comun.html(f'<div class="fb-sol"><div class="tipo">{escape(detalle)}</div>'
+                           f'<div class="de">To <b>{escape(comun.nombre(s["para"]))}</b> · '
+                           f'{comun.fecha_bonita(s["fecha"])}</div>{msg}</div>')
+            b.markdown(f'<span class="fb-chip {"ok" if listo else "pend"}">{"Completed" if listo else "Pending"}</span>',
+                       unsafe_allow_html=True)
+            if not listo and c.button("Cancel", key=f"can_{s['id']}", type="secondary"):
+                almacen.cancelar_solicitud(s["id"])
+                st.rerun()

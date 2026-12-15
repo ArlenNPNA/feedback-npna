@@ -89,43 +89,42 @@ with st.container(key=f"tarjeta_{tipo}"):
     # =====================================================================
     elif tipo == "anecdote":
         comun.html(f'<div class="fb-etiqueta">{numero} · {t["nombre"]}</div>'
-                   f'<p class="fb-titulo">{t["titulo"]}</p>'
-                   '<p class="fb-sub">Select the competencies you want to cover. Each one opens its own card. '
-                   "Rate it against the person's role profile in the Progression Framework.</p>")
+                   f'<p class="fb-titulo" style="margin-bottom:10px">{t["titulo"]}</p>')
         elegidas = st.pills("Competencies", comun.COMPETENCIAS, selection_mode="multi", key=f"anec_comp_{n}")
-        if elegidas:
-            st.caption(f"{len(elegidas)} selected")
         elegidas = [c for c in comun.COMPETENCIAS if c in (elegidas or [])]   # mismo orden siempre
         quien = comun.primer_nombre(para) if para else "this person"
         rol_para = comun.rol_de(para) if para else None
         esperado = (("an " if rol_para[0] in "AEIOU" else "a ") + rol_para) if rol_para else "their role"
-        comps_rol = comun.PROGRESION["familias"][comun.familia_de(rol_para)]["competencias"] if rol_para else {}
         for i, comp in enumerate(elegidas):
             k = comun.COMPETENCIAS.index(comp)
             with st.container(key=f"comp_{k}"):
                 with st.container(key=f"compcab_{k}"):
-                    a, b = st.columns([1.7, 1], gap="large", vertical_alignment="center")
-                    pregunta = comun.PREGUNTA[comp].format(n=escape(quien))
-                    titulo_color = comun.color_comp(comp) if comp not in comun.TEXTO_SOBRE else "#B98A1E"
-                    a.markdown(f'<p class="fb-comp-t" style="color:{titulo_color}">{comp}</p>'
-                               f'<p class="fb-comp-q">{pregunta}</p>'
-                               f'<p class="fb-comp-d">Rate it from 1 to 5 against what we expect from '
-                               f'{escape(esperado)}. 3 means they meet it.</p>', unsafe_allow_html=True)
+                    a, b, c = st.columns([1.6, 1, 0.12], gap="medium", vertical_alignment="center")
+                    a.markdown(f'<p class="fb-comp-t" style="color:{comun.color_titulo(comp)}">{comp}</p>',
+                               unsafe_allow_html=True)
                     with b:
-                        mirar = ("\n\n**What we expect from " + esperado + ":**\n" +
-                                 "\n".join(f"- {x}" for x in comps_rol[comp][1:])) if comps_rol else ""
                         cal = st.slider("Rating", min_value=1, max_value=5, value=3, step=1,
-                                        key=f"anec_cal_{k}_{n}", help=comun.texto_escala() + mirar)
-                        st.caption(f"**{cal} · {comun.ESCALA[cal]}**")
+                                        key=f"anec_cal_{k}_{n}")
+                    with c:
+                        # "?": qué es la competencia, qué se observa y cómo se califica
+                        with st.popover("", icon=":material/help:", type="tertiary", key=f"ayuda_comp_{k}",
+                                        help=f"What is {comp} and how is it rated?"):
+                            st.markdown(f"**{comp}**")
+                            st.markdown(comun.DESCRIPCION[comp])
+                            st.markdown("**What we look for**")
+                            st.markdown("\n".join(f"- {x}" for x in comun.COMPORTAMIENTOS.get(comp, [])))
+                            st.markdown("**How to rate it**")
+                            st.caption(f"Compare what you saw with what we expect from {esperado}. "
+                                       "3 means they meet it.")
+                            st.markdown(comun.texto_escala())
                 with st.container(key=f"compcuerpo_{k}"):
                     a, b = st.columns(2, gap="medium")
                     with a, st.container(key=f"bien_{k}"):
-                        st.text_area(f"What is {quien} doing well?", key=f"anec_bien_{k}_{n}", height=120,
-                                     placeholder="Share a specific situation, what they did and the impact it had.")
+                        st.text_area("What went well", key=f"anec_bien_{k}_{n}", height=110,
+                                     placeholder="A specific situation and its impact.")
                     with b, st.container(key=f"mejorar_{k}"):
-                        st.text_area(f"What could {quien} improve?", key=f"anec_mej_{k}_{n}",
-                                     height=120, placeholder="What should they change or strengthen, and how? "
-                                                             "Be specific and constructive.")
+                        st.text_area("What to improve", key=f"anec_mej_{k}_{n}", height=110,
+                                     placeholder="What to change and how.")
         st.write("")
         _, b = st.columns([3, 1])
         if b.button("Submit anecdote", width="stretch", key="enviar_anec", type="primary"):
@@ -170,7 +169,7 @@ with st.container(key=f"tarjeta_{tipo}"):
             clave = preg["clave"]
             hecha = bool((ss.get(f"q_{clave}_{n}") or "").strip()) and (
                 not preg.get("con_competencia") or bool(ss.get(f"q_{clave}_comp_{n}")))
-            circulo = '<span class="n ok">✓</span>' if hecha else f'<span class="n">{i}</span>'
+            circulo = f'<span class="n{" ok" if hecha else ""}">{i}</span>'
             comun.html(f'<div class="fb-preg">{circulo}{preg["titulo"]}</div>')
             if preg.get("con_competencia"):
                 c1, _ = st.columns([1, 2])
@@ -183,9 +182,8 @@ with st.container(key=f"tarjeta_{tipo}"):
                      and (not p.get("con_competencia") or bool(respuestas[p["clave"] + "_comp"]))
                      for p in comun.PREGUNTAS_Q)
         total = len(comun.PREGUNTAS_Q)
-        colores = ["#ED1C24", "#F58120", "#FFCB05", "#3BB54A", comun.P["verde"]]
         segmentos = "".join(
-            f'<span style="background:{colores[min(i, len(colores) - 1)] if i < listas else "#E9EDF3"}"></span>'
+            f'<span style="background:{comun.P["marino"] if i < listas else "#E9EDF3"}"></span>'
             for i in range(total))
         frase = ("Ready to submit" if listas == total else
                  "Let's get started" if listas == 0 else f"{total - listas} to go")
@@ -222,8 +220,7 @@ if tipo == "recognition":
                          f'{comun.chip_comp(f["competencia"])}'
                          f'<div class="de"><span class="st">★</span>From {escape(comun.nombre(f["de"]))} · '
                          f'{comun.fecha_bonita(f["fecha"])}</div>'
-                         f'<div class="porque" style="border-left-color:{c[1]}"><small>Why they recognized you</small>'
-                         f'{escape(f.get("texto") or "")}</div></div>')
+                         f'<div class="porque" style="border-left-color:{c[1]}">{escape(f.get("texto") or "")}</div></div>')
         vacio = ("" if mias else
                  '<p class="fb-sub">No recognitions yet. They\'ll show up here when you receive one.</p>')
         comun.html(f'<div class="fb-etiqueta">{numero} · {t["nombre"]}</div>'

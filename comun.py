@@ -27,21 +27,35 @@ COMPETENCIAS: list[str] = [c["nombre"] for c in CONFIG["competencias"]]
 DESCRIPCION: dict[str, str] = {c["nombre"]: c["descripcion"] for c in CONFIG["competencias"]}
 PREGUNTA: dict[str, str] = {c["nombre"]: c.get("pregunta", "") for c in CONFIG["competencias"]}
 
-# Color de cada competencia (slide de valores NPNA): [oscuro, medio, brillante]; el brillante es el oficial
-COLOR_COMP: dict[str, list[str]] = {
-    "Passion for Client Service": ["#A3141A", "#CC1820", "#ED1C24"],
-    "NPNA Development": ["#E8741E", "#F59231", "#FFAB40"],
-    "Leadership": ["#F2A900", "#F9BC03", "#FFCB05"],
-    "Agility": ["#4F8A2C", "#71AB36", "#8DC63F"],
-    "Business Acumen": ["#1C3B6B", "#1D5C92", "#1E77B1"],
-    "Technical Capabilities": ["#1F5E72", "#287189", "#30819B"],
+# Color de cada competencia (paleta de listones): [oscuro, medio, claro]. Los extremos del degradado son
+# el oscuro y el claro de la paleta; el medio es la mezcla de ambos.
+def _mezcla(a: str, b: str) -> str:
+    x, y = int(a[1:], 16), int(b[1:], 16)
+    return "#" + "".join(f"{((x >> s & 255) + (y >> s & 255)) // 2:02X}" for s in (16, 8, 0))
+
+
+_PALETA_LISTONES = {
+    "Passion for Client Service": ("#941D1E", "#E51C23"),
+    "NPNA Development": ("#C43825", "#F89A3C"),
+    "Leadership": ("#FFBF1A", "#FEC507"),
+    "Agility": ("#086C36", "#7CB536"),
+    "Business Acumen": ("#1C3C6B", "#1D6CA3"),
+    "Technical Capabilities": ("#599BB7", "#81B4D3"),
 }
+COLOR_COMP: dict[str, list[str]] = {c: [o, _mezcla(o, cl), cl] for c, (o, cl) in _PALETA_LISTONES.items()}
+SOMBREADO = "#EFF1F5"      # fondo gris de cajas (descripciones, encabezados de tarjeta)
+COMPORTAMIENTOS: dict[str, list[str]] = {c["nombre"]: c.get("comportamientos", []) for c in CONFIG["competencias"]}
 TEXTO_SOBRE: dict[str, str] = {}   # todas las píldoras con degradado llevan texto blanco
 
 
 def color_comp(comp: str, i: int = 0) -> str:
     """Tono de la competencia: 0 = oscuro, 1 = medio, 2 = claro."""
     return COLOR_COMP.get(comp, ["#14214A"] * 3)[i]
+
+
+def color_titulo(comp: str) -> str:
+    """Color para escribir el nombre de la competencia sobre fondo claro."""
+    return "#C98F00" if comp == "Leadership" else color_comp(comp)
 
 
 def grad_comp(comp: str, angulo: int = 90) -> str:
@@ -78,7 +92,7 @@ def tarjeta_anecdota(f: dict, solo: str | None = None) -> str:
         textos = "".join(
             f'<div class="txt" style="border-left-color:{P["marino"]}">'
             f'<small style="color:{P["marino"]}">{t}</small>{_e(it[c])}</div>'
-            for k, (c, t) in enumerate([("bien", "Doing well"), ("mejorar", "To improve")]) if it.get(c))
+            for k, (c, t) in enumerate([("bien", "What went well"), ("mejorar", "What to improve")]) if it.get(c))
         cuerpo.append(f'<div class="item"><div class="fila">{chip_comp(comp)}'
                       f'<span class="v">{ESCALA[v]} {puntos_calif(comp, v)}<b style="color:{P["marino"]}">{v}</b>'
                       f'</span></div>{textos}</div>')
@@ -102,7 +116,8 @@ def css_colores_competencias() -> str:
         reglas.append(f'{on} p {{ color:{texto} !important; font-weight:600; }}')
     for i, comp in enumerate(COMPETENCIAS):
         # Tarjeta de la competencia en Anecdote y fila en Career path: franja de su color a la izquierda
-        reglas.append(f'.st-key-compcab_{i} {{ box-shadow: inset 6px 0 0 {color_comp(comp)}; }}')
+        reglas.append(f'.st-key-compcab_{i} {{ border-left:6px solid; border-image:linear-gradient(180deg, '
+                      f'{color_comp(comp, 2)}, {color_comp(comp)}) 1; }}')
         reglas.append(f'.st-key-icprow_{i} {{ box-shadow: inset 4px 0 0 {color_comp(comp, 1)}; padding-left:14px;'
                       f' border-radius:4px; }}')
     return "\n".join(reglas)
@@ -238,13 +253,14 @@ textarea {{ resize: none !important; }}
 /* Tarjeta de cada competencia (anécdota): encabezado azul claro + cuerpo blanco */
 [class*="st-key-comp_"] {{ border:1px solid #DFE4EC; border-radius:12px; overflow:hidden; gap:0 !important;
     background:{P['blanco']}; margin-top:6px; }}
-[class*="st-key-compcab_"] {{ background:#EDF1F8; padding: 16px 22px; }}
+[class*="st-key-compcab_"] {{ background:{SOMBREADO}; padding: 14px 22px; }}
+[class*="st-key-compcab_"] [data-testid="stPopover"] button div[aria-hidden="true"] {{ display:none; }}
 [class*="st-key-compcuerpo_"] {{ padding: 14px 22px 18px; }}
 .fb-comp-t {{ font-size:18px !important; font-weight:700; color:{P['marino']}; margin:0; }}
 .fb-comp-d {{ font-size:14px !important; color:{P['gris_texto']}; margin:3px 0 0; }}
 .fb-comp-q {{ font-size:16px !important; color:{P['marino']}; margin:6px 0 2px; line-height:1.35; }}
-[class*="st-key-bien_"] [data-testid="stWidgetLabel"] p {{ color:{VERDE_TXT} !important; }}
-[class*="st-key-mejorar_"] [data-testid="stWidgetLabel"] p {{ color:{CAFE_TXT} !important; }}
+[class*="st-key-bien_"] [data-testid="stWidgetLabel"] p,
+[class*="st-key-mejorar_"] [data-testid="stWidgetLabel"] p {{ color:{P['marino']} !important; }}
 
 /* Preguntas del quarterly */
 .fb-preg {{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:16px; margin: 14px 0 6px; }}
@@ -322,7 +338,9 @@ textarea {{ resize: none !important; }}
 .fb-sol .tipo {{ font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:{P['azul']}; }}
 .fb-sol .de {{ font-size:14px; margin-top:4px; }}
 .fb-sol .de b {{ font-weight:700; }}
+.fb-sol {{ padding-bottom:8px; }}
 .fb-sol .msg {{ font-size:15px; margin-top:6px; }}
+[class*="st-key-solicitud_"] [data-testid="stButton"] button {{ background:{P['blanco']}; }}
 
 /* Tarjeta "Every recognition you receive earns a star" */
 .fb-mis-estrellas {{ display:flex; align-items:center; justify-content:space-between; gap:16px;
@@ -333,12 +351,10 @@ textarea {{ resize: none !important; }}
 .fb-rec-item {{ position:relative; width:45%; border-left:4px solid; border-image-slice:1; padding:2px 0 2px 18px;
     margin:0 0 18px; cursor:default; }}
 /* Al pasar el cursor, lo que escribió la persona aparece a la derecha */
-.fb-rec-item .porque {{ position:absolute; left:calc(100% + 24px); top:0; width:118%; opacity:0; visibility:hidden;
-    transform:translateX(-6px); transition:opacity .2s, transform .2s; background:#F6F8FB; border:1px solid #E3E8F0;
-    border-left:4px solid; border-radius:10px; padding:12px 16px; font-size:14px; line-height:1.5; color:{P['marino']};
-    z-index:5; }}
-.fb-rec-item .porque small {{ display:block; font-size:11px; font-weight:700; letter-spacing:.6px;
-    text-transform:uppercase; color:{P['gris_texto']}; margin-bottom:4px; }}
+.fb-rec-item .porque {{ position:absolute; left:calc(100% + 24px); top:0; width:118%; min-height:100%;
+    opacity:0; visibility:hidden; transform:translateX(-6px); transition:opacity .2s, transform .2s;
+    background:{SOMBREADO}; border-left:4px solid; padding:14px 20px; font-size:14px; line-height:1.5;
+    color:{P['marino']}; z-index:5; box-sizing:border-box; }}
 .fb-rec-item:hover .porque {{ opacity:1; visibility:visible; transform:none; }}
 .fb-rec-item:hover .fb-cchip {{ box-shadow:0 2px 8px rgba(20,33,74,.25); }}
 .fb-rec-item .fb-cchip {{ display:inline-block; min-width:200px; padding:4px 14px; text-align:center; text-transform:uppercase;
@@ -362,7 +378,7 @@ textarea {{ resize: none !important; }}
 .fb-avance .seg {{ display:flex; gap:6px; flex:1; }}
 .fb-avance .seg span {{ flex:1; height:10px; border-radius:999px; background:#E9EDF3; transition: background .3s; }}
 .fb-avance .t {{ font-size:14px; font-weight:700; white-space:nowrap; }}
-.fb-preg .n.ok {{ background:{P['verde']}; color:{P['blanco']}; }}
+.fb-preg .n.ok {{ background:{P['marino']}; color:{P['blanco']}; }}
 
 /* Career path: siguiente rol, barra de pasos Intern → Director y letras SMART */
 .fb-sigrol {{ display:flex; flex-direction:column; gap:6px; }}
@@ -671,8 +687,8 @@ def tabla_calificaciones(anecdotas: list[dict]):
             if not it.get("calificacion"):
                 continue
             texto = " · ".join(t for t in [
-                f"Doing well: {it['bien']}" if it.get("bien") else "",
-                f"To improve: {it['mejorar']}" if it.get("mejorar") else ""] if t)
+                f"What went well: {it['bien']}" if it.get("bien") else "",
+                f"What to improve: {it['mejorar']}" if it.get("mejorar") else ""] if t)
             filas.append({
                 "id": f"{f['id']}|{it['competencia']}", "competencia": it["competencia"],
                 "calificacion": it["calificacion"],
