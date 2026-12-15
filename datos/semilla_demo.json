@@ -853,5 +853,107 @@
       "estado": "pendiente",
       "feedback_id": null
     }
+  ],
+  "proyectos": [
+    {
+      "id": "p001",
+      "nombre": "Market entry strategy",
+      "cliente": "Northwind Retail",
+      "logo": "",
+      "descripcion": "Assessed three new cities for store openings and built the business case for the first launch.",
+      "inicio": "2026-09-01",
+      "fin": null,
+      "lider": "alexa.ochoa@npna.com",
+      "equipo": [
+        "arlen.martinez@npna.com",
+        "kate.ayala@npna.com",
+        "alejandra.santos@npna.com"
+      ],
+      "actualizado": "2026-12-01 10:00"
+    },
+    {
+      "id": "p002",
+      "nombre": "Operating model redesign",
+      "cliente": "Andes Logistics",
+      "logo": "",
+      "descripcion": "Mapped the current processes, defined new roles and set up a monthly performance review.",
+      "inicio": "2026-05-04",
+      "fin": "2026-08-29",
+      "lider": "jimena.villarreal@npna.com",
+      "equipo": [
+        "arlen.martinez@npna.com",
+        "jesus.gonzalez@npna.com"
+      ],
+      "actualizado": "2026-08-30 12:00"
+    },
+    {
+      "id": "p003",
+      "nombre": "ERP rollout support",
+      "cliente": "Lumen Health",
+      "logo": "",
+      "descripcion": "Supported the client team during go-live: training, issue tracking and weekly status reports.",
+      "inicio": "2026-02-02",
+      "fin": "2026-06-30",
+      "lider": "gloria.cardenas@npna.com",
+      "equipo": [
+        "jesus.gonzalez@npna.com",
+        "angie.vazquez@npna.com"
+      ],
+      "actualizado": "2026-07-01 09:00"
+    }
+  ],
+  "solicitudes_hr": [
+    {
+      "id": "h001",
+      "de": "arlen.martinez@npna.com",
+      "fecha": "2026-11-28 10:20",
+      "participar": "A client-facing strategy project.",
+      "lograr": "Lead a workstream with support from a Manager.",
+      "con_quien": [
+        "alejandra.santos@npna.com"
+      ],
+      "mensaje": "",
+      "estado": "In progress",
+      "nota_hr": "We'll review options with your leader in January.",
+      "actualizado": "2026-12-02 09:00"
+    },
+    {
+      "id": "h002",
+      "de": "kate.ayala@npna.com",
+      "fecha": "2026-12-04 16:45",
+      "participar": "Projects in the retail industry.",
+      "lograr": "Get better at financial modeling.",
+      "con_quien": [],
+      "mensaje": "Open to travel.",
+      "estado": "Pending",
+      "nota_hr": "",
+      "actualizado": "2026-12-04 16:45"
+    },
+    {
+      "id": "h003",
+      "de": "jesus.gonzalez@npna.com",
+      "fecha": "2026-10-15 11:10",
+      "participar": "An ERP implementation from start to finish.",
+      "lograr": "",
+      "con_quien": [
+        "gloria.cardenas@npna.com"
+      ],
+      "mensaje": "",
+      "estado": "Attended",
+      "nota_hr": "Added to the next ERP pursuit team.",
+      "actualizado": "2026-10-30 13:00"
+    },
+    {
+      "id": "h004",
+      "de": "angie.vazquez@npna.com",
+      "fecha": "2026-09-20 09:00",
+      "participar": "",
+      "lograr": "Rotate to a different practice for a quarter.",
+      "con_quien": [],
+      "mensaje": "",
+      "estado": "Not attended",
+      "nota_hr": "No rotation slots this quarter; let's revisit in Q2.",
+      "actualizado": "2026-10-01 10:00"
+    }
   ]
 }

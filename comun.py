@@ -188,6 +188,8 @@ PAGINAS = {
     "pedir": "paginas/pedir_feedback.py",
     "resultados": "paginas/mis_resultados.py",
     "carrera": "paginas/carrera.py",
+    "proyectos": "paginas/proyectos.py",
+    "hr": "paginas/hr.py",
 }
 
 
@@ -204,7 +206,7 @@ header[data-testid="stHeader"] {{ display: none; }}
 /* Los bloques que solo cargan estilos no deben ocupar espacio */
 .block-container [data-testid="stElementContainer"]:has(> [data-testid="stMarkdown"] style) {{ display:none; }}
 [data-testid="stMain"] {{ min-height: 100vh; }}
-.st-key-tarjeta_acceso [data-testid="stForm"] {{ box-shadow:none; padding:0; }}
+.st-key-tarjeta_acceso [data-testid="stForm"], .st-key-tarjeta_buzon_hr [data-testid="stForm"] {{ box-shadow:none; padding:0; border:none; }}
 .block-container > [data-testid="stVerticalBlock"] > * {{ width: calc(100% - 48px); max-width: 1140px;
     margin-left: auto; margin-right: auto; }}
 .block-container > [data-testid="stVerticalBlock"] > *:has(.st-key-barra),
@@ -467,6 +469,44 @@ textarea {{ resize: none !important; }}
 .st-key-qcard_actual:hover .fb-qgraf {{ display:block; }}
 @keyframes fb-aparece {{ from {{ opacity:0; transform:translateX(6px); }} to {{ opacity:1; transform:none; }} }}
 
+/* Proyectos */
+.fb-proyectos {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:20px; margin-top:12px; }}
+.fb-proy {{ background:{P['blanco']}; border:1px solid #E3E8F0; border-radius:14px; padding:20px 22px;
+    box-shadow:0 2px 10px rgba(20,33,74,.06); display:flex; flex-direction:column; gap:10px; }}
+.fb-proy .cab {{ display:flex; align-items:center; gap:14px; }}
+.fb-proy .cab .t {{ flex:1; min-width:0; }}
+.fb-proy .cab b {{ display:block; font-size:17px; color:{P['marino']}; line-height:1.25; }}
+.fb-proy .cab .t span {{ font-size:13px; color:{P['gris_texto']}; }}
+.fb-plogo {{ flex:0 0 auto; border-radius:12px; object-fit:contain; background:#FFFFFF; border:1px solid #E3E8F0; }}
+.fb-plogo.ini {{ display:flex; align-items:center; justify-content:center; background:{SOMBREADO}; border:none;
+    color:{P['marino']}; font-weight:700; }}
+.fb-proy .fechas {{ font-size:13px; color:{P['marino']}; background:{SOMBREADO}; border-radius:6px; padding:6px 10px;
+    align-self:flex-start; }}
+.fb-proy .desc {{ font-size:14px; line-height:1.5; color:{P['marino']}; }}
+.fb-proy .eq {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:auto; padding-top:6px;
+    border-top:1px solid #EEF1F5; font-size:13px; color:{P['gris_texto']}; }}
+.fb-proy .avs {{ display:flex; }}
+.fb-proy .av {{ width:28px; height:28px; border-radius:50%; background:{AZUL_SUAVE}; color:{P['marino']};
+    display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;
+    border:2px solid #FFFFFF; margin-left:-6px; }}
+.fb-proy .av:first-child {{ margin-left:0; }}
+.fb-proy .av.lider {{ background:{P['marino']}; color:#FFFFFF; }}
+.fb-chip.no {{ background:#FBE3E3; color:#9B1C1C; }}
+.fb-chip.prog {{ background:#E1ECF7; color:#1D5C92; }}
+
+/* Panel HR: cifras y gráfica de avance siempre visible */
+[class*="st-key-kpi_hr"] {{ background:{P['blanco']}; box-shadow:0 2px 10px rgba(20,33,74,.08); border-radius:14px;
+    padding:16px 18px; gap:4px !important; flex:1 1 0; }}
+[class*="st-key-kpi_hr"] .v {{ font-size:30px; font-weight:700; line-height:1; color:{P['marino']}; }}
+[class*="st-key-kpi_hr"] .k {{ font-size:13px; color:{P['gris_texto']}; margin-top:4px; }}
+.fb-qgraf.fija {{ display:block; position:static; width:auto; box-shadow:none; padding:0; animation:none; }}
+
+/* Buzón de HR */
+.fb-hrsol .campo {{ margin-top:8px; font-size:14px; line-height:1.5; }}
+.fb-hrsol .campo small {{ display:block; font-size:11px; letter-spacing:.8px; text-transform:uppercase;
+    color:{P['gris_texto']}; }}
+.fb-hrsol .nota {{ margin-top:8px; font-size:13px; color:{P['gris_texto']}; font-style:italic; }}
+
 /* Estrellitas de reconocimiento */
 .fb-estrellas {{ color:{P['amarillo']}; font-size:20px; letter-spacing:2px; white-space:nowrap; }}
 .fb-estrellas i {{ color:#C9D1DD; font-style:normal; }}
@@ -563,6 +603,34 @@ def etiqueta_persona(correo: str) -> str:
     return f"{nombre(correo)} · {puesto(correo)}" if puesto(correo) else nombre(correo)
 
 
+# ---------------------------------------------------------------------------
+# Roles: persona, líder (registra proyectos) y HR. En el demo se puede "ver como" otro rol.
+# ---------------------------------------------------------------------------
+HR: set[str] = {c.lower() for c in CONFIG.get("hr", [])}
+LIDERES_EXTRA: set[str] = {c.lower() for c in CONFIG.get("lideres_extra", [])}
+VISTAS_DEMO = ["Employee", "Leader", "HR"]
+_NIVELES_LIDER = ("Manager", "Sr. Manager", "Director")
+
+
+def _vista_demo() -> str | None:
+    return st.session_state.get("vista_demo")
+
+
+def es_hr() -> bool:
+    """¿La persona que entró ve la página de HR?"""
+    vista = _vista_demo()
+    return vista == "HR" if vista else st.session_state.correo in HR
+
+
+def es_lider() -> bool:
+    """¿Puede registrar proyectos? (Manager I en adelante, HR o lideres_extra)."""
+    vista = _vista_demo()
+    if vista:
+        return vista in ("Leader", "HR")
+    yo = st.session_state.correo
+    return yo in HR or yo in LIDERES_EXTRA or rol_de(yo).startswith(_NIVELES_LIDER)
+
+
 def colegas(excepto: str) -> list[str]:
     return [c for c in EMPLEADOS if c != excepto]
 
@@ -624,11 +692,15 @@ def barra_superior(actual: str) -> None:
                  f'<span class="t">Feedback</span></div>')
         with der:
             pendientes = len(solicitudes_para(st.session_state.correo))
-            ligas = [("inicio", "Home"), ("dar", "Give feedback"),
-                     ("pedir", f"Requests ({pendientes})" if pendientes else "Requests"),
-                     ("resultados", "My results"), ("carrera", "Career path")]
-            cols = st.columns([0.75, 1.2, 1.1, 1.05, 1.1, 0.4], vertical_alignment="center", gap="small")
-            for col, (clave, texto) in zip(cols, ligas):
+            ligas = [("inicio", "Home", 0.75), ("dar", "Give feedback", 1.2),
+                     ("pedir", f"Requests ({pendientes})" if pendientes else "Requests", 1.1),
+                     ("resultados", "My results", 1.05), ("carrera", "Career path", 1.1)]
+            if es_lider():
+                ligas.append(("proyectos", "Projects", 0.95))
+            if es_hr():
+                ligas.append(("hr", "HR", 0.6))
+            cols = st.columns([a for _, _, a in ligas] + [0.4], vertical_alignment="center", gap="small")
+            for col, (clave, texto, _) in zip(cols, ligas):
                 with col, st.container(key=f"nav_{'on_' if clave == actual else ''}{clave}"):
                     st.page_link(PAGINAS[clave], label=texto)
             with cols[-1], st.container(key="avatar"):
@@ -640,6 +712,14 @@ def barra_superior(actual: str) -> None:
                         st.session_state.clear()
                         st.rerun()
                     st.divider()
+                    # Se guarda en "vista_demo" (no en la llave del widget) para que no se pierda al
+                    # cambiar de página: Streamlit trata el widget de cada página como uno distinto.
+                    st.session_state._vista_w = st.session_state.get("vista_demo")
+                    st.segmented_control("View as (demo)", VISTAS_DEMO, key="_vista_w",
+                                         on_change=lambda: st.session_state.update(
+                                             vista_demo=st.session_state._vista_w),
+                                         help="Demo only: see the app as an employee, a leader or HR. "
+                                              "Clear it to go back to your real role.")
                     st.caption("Demo only: puts back the sample feedback.")
                     if st.button("Reset demo data", type="secondary", width="stretch"):
                         almacen.reiniciar_demo()
@@ -913,3 +993,65 @@ def grafica_avance(serie: list[tuple[str, float | None]]) -> str:
                             f'fill="#8A93A6">No ratings yet</text>')
     return (f'<div class="fb-qgraf"><b>Your progress</b><span>Average rating per quarter</span>'
             f'<svg viewBox="0 0 {W} {H}" width="100%">{guias}{linea}{puntos}{etiquetas}{vacio}</svg></div>')
+
+
+# ---------------------------------------------------------------------------
+# Proyectos: tarjeta con logo, fechas, duración, descripción y equipo
+# ---------------------------------------------------------------------------
+def _fecha_dia(texto: str | None):
+    from datetime import date as _d
+    return _d.fromisoformat(texto) if texto else None
+
+
+def duracion_proyecto(p: dict) -> str:
+    """'Mar 2026 – Present · 10 months'."""
+    from datetime import date as _d
+    ini, fin = _fecha_dia(p.get("inicio")), _fecha_dia(p.get("fin"))
+    if not ini:
+        return ""
+    hasta = fin or _d.today()
+    meses = max(1, (hasta.year - ini.year) * 12 + hasta.month - ini.month + (1 if hasta.day >= ini.day else 0))
+    texto_fin = f"{fin:%b %Y}" if fin else "Present"
+    largo = f"{meses} month{'s' if meses != 1 else ''}" if meses < 12 else (
+        f"{meses // 12} yr{'s' if meses // 12 != 1 else ''}" + (f" {meses % 12} mo" if meses % 12 else ""))
+    return f"{ini:%b %Y} – {texto_fin} · {largo}"
+
+
+def logo_proyecto(p: dict, tam: int = 54) -> str:
+    """Logo que subió el líder; si no hay, un círculo con las iniciales del cliente."""
+    from html import escape as _e
+    if p.get("logo"):
+        return (f'<img class="fb-plogo" src="{p["logo"]}" alt="{_e(p.get("cliente", ""))}" '
+                f'style="width:{tam}px;height:{tam}px">')
+    ini = "".join(x[0] for x in (p.get("cliente") or p.get("nombre") or "?").split()[:2]).upper()
+    return (f'<span class="fb-plogo ini" style="width:{tam}px;height:{tam}px;font-size:{tam // 3}px">'
+            f'{_e(ini)}</span>')
+
+
+def tarjeta_proyecto(p: dict) -> str:
+    from html import escape as _e
+    equipo = [p["lider"]] + [c for c in p.get("equipo", []) if c != p["lider"]]
+    avatares = "".join(
+        f'<span class="av{" lider" if c == p["lider"] else ""}" title="{_e(nombre(c))}'
+        f'{" · Leader" if c == p["lider"] else ""}">{_e("".join(x[0] for x in nombre(c).split()[:2]).upper())}</span>'
+        for c in equipo)
+    estado = ('<span class="fb-chip ok">Ongoing</span>' if not p.get("fin")
+              else '<span class="fb-chip">Finished</span>')
+    return (f'<div class="fb-proy"><div class="cab">{logo_proyecto(p)}<div class="t">'
+            f'<b>{_e(p.get("nombre", ""))}</b><span>{_e(p.get("cliente", ""))}</span></div>{estado}</div>'
+            f'<div class="fechas">{duracion_proyecto(p)}</div>'
+            f'<div class="desc">{_e(p.get("descripcion", ""))}</div>'
+            f'<div class="eq"><div class="avs">{avatares}</div>'
+            f'<span>Led by <b>{_e(nombre(p["lider"]))}</b> · {len(equipo)} people</span></div></div>')
+
+
+def proyectos_de(correo: str) -> list[dict]:
+    """Proyectos en los que la persona participó o que lidera, del más reciente al más antiguo."""
+    lista = [p for p in almacen.cargar()["proyectos"] if correo == p["lider"] or correo in p.get("equipo", [])]
+    # Primero los que siguen (sin fecha de fin), luego por fecha de fin más reciente
+    return sorted(lista, key=lambda p: (p.get("fin") or "9999-12-31", p.get("inicio") or ""), reverse=True)
+
+
+def chip_estado_hr(estado: str) -> str:
+    clase = {"Pending": "pend", "In progress": "prog", "Attended": "ok", "Not attended": "no"}.get(estado, "")
+    return f'<span class="fb-chip {clase}">{estado}</span>'

@@ -25,7 +25,15 @@ Estructura del archivo:
     {"id", "de" (quien pide), "para" (a quien se le pide), "tipo", "trimestre", "mensaje",
      "fecha", "estado": "pendiente" | "completada", "feedback_id"}
   ],
-  "planes": {correo: {Individual Career Path: rol, líder, autoevaluación, metas SMART...}}
+  "planes": {correo: {Individual Career Path: rol, líder, autoevaluación, metas SMART...}},
+  "proyectos": [
+    {"id", "nombre", "cliente", "logo" (data URI o ""), "descripcion", "inicio" (AAAA-MM-DD),
+     "fin" (AAAA-MM-DD o null si sigue), "lider" (correo), "equipo": [correos], "actualizado"}
+  ],
+  "solicitudes_hr": [
+    {"id", "de", "fecha", "participar", "lograr", "con_quien": [correos], "mensaje",
+     "estado": "Pending" | "In progress" | "Attended" | "Not attended", "nota_hr", "actualizado"}
+  ]
 }
 """
 from __future__ import annotations
@@ -55,6 +63,8 @@ def cargar() -> dict:
         reiniciar_demo()
     datos = json.loads(ARCHIVO.read_text(encoding="utf-8"))
     datos.setdefault("planes", {})
+    datos.setdefault("proyectos", [])
+    datos.setdefault("solicitudes_hr", [])
     return datos
 
 
@@ -119,4 +129,54 @@ def cancelar_solicitud(sol_id: str) -> None:
     with _CANDADO:
         datos = cargar()
         datos["solicitudes"] = [s for s in datos["solicitudes"] if s["id"] != sol_id]
+        _guardar(datos)
+
+
+# ---------------------------------------------------------------------------
+# Proyectos (los registra cada líder)
+# ---------------------------------------------------------------------------
+def guardar_proyecto(proyecto: dict) -> str:
+    """Crea el proyecto o, si ya trae id, lo reemplaza."""
+    with _CANDADO:
+        datos = cargar()
+        proyecto = {**proyecto, "actualizado": ahora()}
+        if proyecto.get("id"):
+            datos["proyectos"] = [proyecto if p["id"] == proyecto["id"] else p for p in datos["proyectos"]]
+        else:
+            proyecto["id"] = uuid.uuid4().hex[:10]
+            datos["proyectos"].append(proyecto)
+        _guardar(datos)
+        return proyecto["id"]
+
+
+def borrar_proyecto(proyecto_id: str) -> None:
+    with _CANDADO:
+        datos = cargar()
+        datos["proyectos"] = [p for p in datos["proyectos"] if p["id"] != proyecto_id]
+        _guardar(datos)
+
+
+# ---------------------------------------------------------------------------
+# Buzón de HR (solicitudes desde el Career path)
+# ---------------------------------------------------------------------------
+ESTADOS_HR = ["Pending", "In progress", "Attended", "Not attended"]
+
+
+def agregar_solicitud_hr(de: str, participar: str, lograr: str, con_quien: list[str], mensaje: str) -> None:
+    with _CANDADO:
+        datos = cargar()
+        datos["solicitudes_hr"].append({
+            "id": uuid.uuid4().hex[:10], "de": de, "fecha": ahora(), "participar": participar.strip(),
+            "lograr": lograr.strip(), "con_quien": con_quien, "mensaje": mensaje.strip(),
+            "estado": "Pending", "nota_hr": "", "actualizado": ahora(),
+        })
+        _guardar(datos)
+
+
+def actualizar_solicitud_hr(sol_id: str, estado: str, nota: str) -> None:
+    with _CANDADO:
+        datos = cargar()
+        for s in datos["solicitudes_hr"]:
+            if s["id"] == sol_id:
+                s.update(estado=estado, nota_hr=nota.strip(), actualizado=ahora())
         _guardar(datos)

@@ -181,7 +181,8 @@ html, body, .stApp, [class*="css"], button, input, textarea, select,
     font-family: '{FUENTE}', sans-serif !important;
 }}
 /* ...excepto los íconos de Streamlit, que usan su propia fuente */
-.stApp [data-testid="stIconMaterial"], [data-baseweb="popover"] [data-testid="stIconMaterial"] {{
+.stApp [data-testid="stIconMaterial"], [data-baseweb="popover"] [data-testid="stIconMaterial"],
+.stApp [data-testid="stAlertDynamicIcon"] {{
     font-family: 'Material Symbols Rounded' !important;
 }}
 .stApp {{ background: {P['blanco']}; }}

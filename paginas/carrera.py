@@ -198,6 +198,46 @@ with t_notas, st.container(key="tarjeta_cierre"):
 _, b = st.columns([3, 1])
 guardar = b.button("Save my plan", icon=":material/save:", type="primary", width="stretch")
 
+# --- Buzón a HR: qué te gustaría para tu siguiente paso --------------------------
+st.write("")
+with st.container(key="tarjeta_buzon_hr"):
+    comun.html('<p class="fb-titulo chico">Request to HR</p>'
+               '<p class="fb-sub">Tell HR what you\'d like for your next career step. Only HR can see it.</p>')
+    with st.form("buzon_hr", clear_on_submit=True, border=False):
+        a, b = st.columns(2, gap="medium")
+        participar = a.text_area("What would you like to take part in?", height=90,
+                                 placeholder="A type of project, industry, client or practice.")
+        lograr = b.text_area("What would you like to achieve?", height=90,
+                             placeholder="A skill, a responsibility or a goal for your next step.")
+        con_quien = st.multiselect("Who would you like to work with?", comun.colegas(yo),
+                                   format_func=comun.nombre, placeholder="Choose people (optional)")
+        mensaje = st.text_input("Anything else? (optional)")
+        _, c = st.columns([3, 1])
+        enviar_hr = c.form_submit_button("Send to HR", icon=":material/send:", type="primary", width="stretch")
+    if enviar_hr:
+        if not (participar.strip() or lograr.strip() or con_quien):
+            st.warning("Fill in at least one of the questions.", icon=":material/edit_note:")
+        else:
+            almacen.agregar_solicitud_hr(yo, participar, lograr, con_quien, mensaje)
+            ss.mensaje_ok = "Your request was sent to HR."
+            st.rerun()
+
+    mias_hr = sorted([s for s in almacen.cargar()["solicitudes_hr"] if s["de"] == yo],
+                     key=lambda s: s["fecha"], reverse=True)
+    if mias_hr:
+        comun.html('<p class="fb-titulo chico" style="font-size:18px !important;margin-top:18px">Your requests</p>')
+        for s in mias_hr:
+            partes = "".join(
+                f'<div class="campo"><small>{t}</small>{escape(v)}</div>'
+                for t, v in [("Take part in", s["participar"]), ("Achieve", s["lograr"]),
+                             ("Work with", ", ".join(comun.nombre(c) for c in s["con_quien"])),
+                             ("Note", s["mensaje"])] if v)
+            nota = f'<div class="nota">HR: {escape(s["nota_hr"])}</div>' if s.get("nota_hr") else ""
+            with st.container(key=f"solicitud_hrmia_{s['id']}"):
+                comun.html(f'<div class="fb-sol fb-hrsol"><div class="tipo" style="display:flex;gap:10px;'
+                           f'align-items:center">Sent {comun.fecha_bonita(s["fecha"])} '
+                           f'{comun.chip_estado_hr(s["estado"])}</div>{partes}{nota}</div>')
+
 # --- Avance del plan (arriba a la derecha) ------------------------------------
 secciones = {"Role and leader": bool(rol and lider), "Self assessment": listo_yo,
              "Competencies": listo_comp,

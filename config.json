@@ -59,6 +59,10 @@
     {"clave": "carrera", "titulo": "Career path", "ayuda": "What progress was made on the individual career path goals, and what is the next goal?"}
   ],
 
+  "_nota_roles": "hr: correos que ven la página HR. Los líderes (pueden registrar proyectos) son Manager I en adelante, más quien esté en lideres_extra.",
+  "hr": ["daniela.pisanty@npna.com"],
+  "lideres_extra": [],
+
   "empleados": [
     {"correo": "arlen.martinez@npna.com", "nombre": "Arlen Martínez", "puesto": "Chief of Staff Intern · Marketing & Communications", "rol": "Intern"},
     {"correo": "alexa.ochoa@npna.com", "nombre": "Alexa Ochoa", "puesto": "Chief of Staff · Marketing & Communications", "rol": "Manager I"},

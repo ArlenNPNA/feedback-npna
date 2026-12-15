@@ -13,7 +13,11 @@ Prototipo en Streamlit de la plataforma de feedback, para mostrar el flujo antes
    - *Quarterly*: las mismas 5 preguntas cada trimestre, con indicador de avance.
 4. **Requests**: pedirle feedback (solo Anecdote o Quarterly; Recognition no se pide) a una o varias personas y responder lo que te piden.
 5. **My results**: "Average by competency" (barra = promedio; cada punto = una calificación, con el detalle al pasar el cursor o dar clic), reconocimientos, quarterlies con el avance de cada trimestre y el feedback que tú has dado. Se puede filtrar por trimestre.
-6. **Career path**: Individual Career Path con el Progression Framework: rol actual y siguiente paso, autoevaluación, competencias (tu calificación vs. el promedio de tu feedback), metas SMART y notas para la sesión con tu líder.
+6. **Career path**: Individual Career Path con el Progression Framework: rol actual y siguiente paso, autoevaluación, competencias (tu calificación vs. el promedio de tu feedback), metas SMART y notas para la sesión con tu líder. Abajo, un buzón para mandarle a HR en qué te gustaría participar, qué quieres lograr y con quién te gustaría trabajar.
+7. **Projects** (líderes: Manager I en adelante): registran sus proyectos con cliente, logo, descripción, fechas y equipo. A cada persona le aparecen en My results, abajo de las anécdotas.
+8. **HR** (solo la gente en `"hr"` de `config.json`): buzón con estatus (Pending / In progress / Attended / Not attended) y nota para la persona, el progreso de todos en una tabla y el detalle visual de cada persona.
+
+Para el demo, el menú del avatar tiene **View as (demo)**: Employee, Leader o HR, para enseñar cada vista con la misma cuenta.
 
 Las calificaciones salen de las anécdotas (son las que llevan escala 1-5). Se promedian, no se acumulan.
 

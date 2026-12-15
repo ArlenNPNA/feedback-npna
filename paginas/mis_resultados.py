@@ -74,6 +74,17 @@ with tab_res:
                        '<p class="fb-sub">Hover over each button to read what they wrote.</p>')
             comun.html(comun.tarjetas_valores(anecdotas))
 
+    # Proyectos en los que participé (los registra cada líder)
+    st.write("")
+    with st.container(key="tarjeta_mis_proyectos"):
+        mis_proy = comun.proyectos_de(yo)
+        comun.html('<p class="fb-titulo chico">My projects</p>'
+                   '<p class="fb-sub">Projects your leaders added you to, with how long you were on each one.</p>')
+        if mis_proy:
+            comun.html(f'<div class="fb-proyectos">{"".join(comun.tarjeta_proyecto(p) for p in mis_proy)}</div>')
+        else:
+            st.caption("When a leader adds you to a project, it will show up here.")
+
 # ---------------------------------------------------------------------------
 # Reconocimientos
 # ---------------------------------------------------------------------------
