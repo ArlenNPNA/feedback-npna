@@ -8,7 +8,7 @@ Prototipo en Streamlit de la plataforma de feedback, para mostrar el flujo antes
 1. **Inicio de sesión** con correo @npna.com + contraseña.
 2. **Inicio**: bienvenida y "¿Qué tipo de feedback quieres dar?" (Recognition, Anecdote o Quarterly), más las solicitudes que te han hecho y tu resumen.
 3. **Give feedback**
-   - *Recognition*: eliges 1 competencia y dices por qué. Abajo, el historial de estrellitas: cada reconocimiento recibido le da una ★ a la persona.
+   - *Recognition*: eliges 1 competencia y dices por qué. Abajo, "My stars": tus estrellitas (cada reconocimiento que recibes te da una ★) y los últimos que te dieron. Solo se ven tus resultados, sin comparativa del equipo.
    - *Anecdote*: eliges 1, 2 o las competencias que quieras; cada una abre su tarjeta con un slider del 1 al 5 vs. lo esperado para su rol (el "?" explica cada valor), "qué hace bien" y "qué puede mejorar".
    - *Quarterly*: las mismas 5 preguntas cada trimestre, con indicador de avance.
 4. **Requests**: pedirle feedback (solo Anecdote o Quarterly; Recognition no se pide) a una o varias personas y responder lo que te piden.

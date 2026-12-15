@@ -208,34 +208,30 @@ with st.container(key=f"tarjeta_{tipo}"):
                             f"Quarterly check-in ({trimestre}) sent for {comun.primer_nombre(para)}.")
 
 # =========================================================================
-# Historial de estrellitas (solo en Recognition): cada reconocimiento = 1 ★
+# Mis estrellitas (solo en Recognition): cada reconocimiento recibido = 1 ★
+# Solo resultados personales: no se muestra la comparativa del equipo.
 # =========================================================================
 if tipo == "recognition":
     st.write("")
     with st.container(key="tarjeta_estrellas"):
-        conteo = comun.estrellas_por_persona()
-        comun.html('<div class="fb-etiqueta">Star history</div>'
-                   '<p class="fb-titulo chico">Every recognition received earns a star</p>'
-                   f'<p class="fb-sub">{sum(conteo.values())} stars given across the team so far.</p>')
-        izq, der = st.columns([1.1, 1], gap="large")
+        mias = sorted([f for f in almacen.cargar()["feedback"] if f["tipo"] == "recognition" and f["para"] == yo],
+                      key=lambda f: f["fecha"], reverse=True)
+        n = len(mias)
+        comun.html('<div class="fb-etiqueta">My stars</div>'
+                   '<p class="fb-titulo chico">Every recognition you receive earns a star</p>'
+                   f'<p class="fb-sub">You have received {n} star{"" if n == 1 else "s"} so far.</p>')
+        izq, der = st.columns([1, 1.1], gap="large")
         with izq:
-            filas = []
-            for pos, (correo, estrellas) in enumerate(conteo.items(), start=1):
-                clase = " yo" if correo == yo else ""
-                quien = escape(comun.nombre(correo)) + (" (you)" if correo == yo else "")
-                filas.append(f'<div class="fb-star-fila{clase}"><span class="pos">#{pos}</span>'
-                             f'<div><b>{quien}</b><div style="font-size:12px;color:#595959">'
-                             f'{escape(comun.puesto(correo))}</div></div>'
-                             f'{comun.estrellas_html(estrellas)}<span class="n">{estrellas}</span></div>')
-            comun.html("".join(filas))
+            comun.html(f'<div class="fb-star-fila yo" style="grid-template-columns:1fr auto 40px">'
+                       f'<div><b>{escape(comun.nombre(yo))}</b><div style="font-size:12px;color:#595959">'
+                       f'{escape(comun.puesto(yo))}</div></div>'
+                       f'{comun.estrellas_html(n)}<span class="n">{n}</span></div>')
         with der:
-            st.markdown("**Latest stars**")
-            recientes = sorted([f for f in almacen.cargar()["feedback"] if f["tipo"] == "recognition"],
-                               key=lambda f: f["fecha"], reverse=True)[:6]
-            if not recientes:
-                st.caption("No recognitions yet. Be the first one!")
-            for f in recientes:
+            st.markdown("**My latest stars**")
+            if not mias:
+                st.caption("No recognitions yet. They'll show up here when you receive one.")
+            for f in mias[:6]:
                 comun.html(f'<div class="fb-cita" style="border-left-color:{comun.color_comp(f["competencia"], 1)}">'
-                           f'<b>★ {escape(comun.nombre(f["para"]))}</b>{comun.chip_comp(f["competencia"])}'
+                           f'<b>★ {comun.chip_comp(f["competencia"])}</b>'
                            f'<div style="font-size:13px;color:#595959;margin-top:4px">from '
                            f'{escape(comun.nombre(f["de"]))} · {comun.fecha_bonita(f["fecha"])}</div></div>')

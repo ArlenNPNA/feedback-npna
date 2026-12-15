@@ -609,15 +609,6 @@ def titulo_con_ayuda(etiqueta: str, titulo: str, key: str, intro: str = "") -> N
 # ---------------------------------------------------------------------------
 # Estrellitas de reconocimiento: cada Recognition recibido = 1 estrella
 # ---------------------------------------------------------------------------
-def estrellas_por_persona() -> dict[str, int]:
-    datos = almacen.cargar()
-    conteo = {c: 0 for c in EMPLEADOS}
-    for f in datos["feedback"]:
-        if f["tipo"] == "recognition" and f["para"] in conteo:
-            conteo[f["para"]] += 1
-    return dict(sorted(conteo.items(), key=lambda kv: (-kv[1], nombre(kv[0]))))
-
-
 def estrellas_html(n: int, maximo: int = 10) -> str:
     llenas = "★" * min(n, maximo)
     extra = f'<span class="mas">+{n - maximo}</span>' if n > maximo else ""
