@@ -445,12 +445,10 @@ textarea {{ resize: none !important; }}
 .fb-qresp i {{ font-size:17px; font-weight:700; color:{P['marino']}; }}
 .fb-qresp .txt {{ font-size:15px; line-height:1.55; margin-top:10px; }}
 
-/* Feedback que di: lista con viñetas, cada uno separado */
+/* Feedback que di: lista separada con líneas, sin viñetas */
 .fb-dados {{ list-style:none; padding:0; margin:10px 0 0; }}
-.fb-dados li {{ position:relative; padding:12px 0 14px 24px; border-bottom:1px solid #EEF1F5; }}
+.fb-dados li {{ position:relative; padding:12px 0 14px; border-bottom:1px solid #EEF1F5; }}
 .fb-dados li:last-child {{ border-bottom:none; }}
-.fb-dados li::before {{ content:""; position:absolute; left:4px; top:19px; width:9px; height:9px; border-radius:50%;
-    background:{P['marino']}; }}
 .fb-dados .cab {{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; font-size:15px; }}
 .fb-dados .tipo {{ font-size:12px; letter-spacing:.8px; text-transform:uppercase; color:{P['azul']}; }}
 .fb-dados .fecha {{ font-size:13px; color:{P['gris_texto']}; margin-left:auto; }}
