@@ -221,7 +221,9 @@ if tipo == "recognition":
             filas.append(f'<div class="fb-rec-item" style="border-image-source:linear-gradient(180deg,{c[2]},{c[0]})">'
                          f'{comun.chip_comp(f["competencia"])}'
                          f'<div class="de"><span class="st">★</span>From {escape(comun.nombre(f["de"]))} · '
-                         f'{comun.fecha_bonita(f["fecha"])}</div></div>')
+                         f'{comun.fecha_bonita(f["fecha"])}</div>'
+                         f'<div class="porque" style="border-left-color:{c[1]}"><small>Why they recognized you</small>'
+                         f'{escape(f.get("texto") or "")}</div></div>')
         vacio = ("" if mias else
                  '<p class="fb-sub">No recognitions yet. They\'ll show up here when you receive one.</p>')
         comun.html(f'<div class="fb-etiqueta">{numero} · {t["nombre"]}</div>'

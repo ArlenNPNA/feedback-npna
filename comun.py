@@ -330,7 +330,17 @@ textarea {{ resize: none !important; }}
 .fb-mis-estrellas .n {{ font-size:16px; font-weight:700; color:{P['marino']}; }}
 .fb-mis-estrellas .p {{ font-size:14px; color:{P['marino']}; margin-top:2px; }}
 .fb-mis-estrellas .fb-estrellas {{ font-size:30px; letter-spacing:4px; }}
-.fb-rec-item {{ border-left:4px solid; border-image-slice:1; padding:2px 0 2px 18px; margin:0 0 18px; }}
+.fb-rec-item {{ position:relative; width:45%; border-left:4px solid; border-image-slice:1; padding:2px 0 2px 18px;
+    margin:0 0 18px; cursor:default; }}
+/* Al pasar el cursor, lo que escribió la persona aparece a la derecha */
+.fb-rec-item .porque {{ position:absolute; left:calc(100% + 24px); top:0; width:118%; opacity:0; visibility:hidden;
+    transform:translateX(-6px); transition:opacity .2s, transform .2s; background:#F6F8FB; border:1px solid #E3E8F0;
+    border-left:4px solid; border-radius:10px; padding:12px 16px; font-size:14px; line-height:1.5; color:{P['marino']};
+    z-index:5; }}
+.fb-rec-item .porque small {{ display:block; font-size:11px; font-weight:700; letter-spacing:.6px;
+    text-transform:uppercase; color:{P['gris_texto']}; margin-bottom:4px; }}
+.fb-rec-item:hover .porque {{ opacity:1; visibility:visible; transform:none; }}
+.fb-rec-item:hover .fb-cchip {{ box-shadow:0 2px 8px rgba(20,33,74,.25); }}
 .fb-rec-item .fb-cchip {{ display:inline-block; min-width:200px; padding:4px 14px; text-align:center; text-transform:uppercase;
     font-size:11px; letter-spacing:.4px; }}
 .fb-rec-item .de {{ font-size:14px; font-weight:700; color:{P['marino']}; margin-top:8px; }}
