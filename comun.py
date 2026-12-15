@@ -89,19 +89,17 @@ def tarjeta_anecdota(f: dict, solo: str | None = None) -> str:
 
 
 def css_colores_competencias() -> str:
-    """Píldoras de competencias (st.pills): todas llevan el degradado de su competencia de fondo,
-    como las píldoras de las tarjetas. Las no elegidas se ven tenues; la elegida, completa y con ✓."""
+    """Píldoras de competencias (st.pills): sin elegir son blancas; al elegirlas se llenan con el
+    degradado de su competencia y llevan ✓."""
     reglas = []
     for k, comp in enumerate(COMPETENCIAS, start=1):
-        sel = (f'[data-testid="stButtonGroup"]:has(button[data-variant="pills"]) '
-               f'button[data-variant="pills"]:nth-of-type({k})')
+        sel = (f'[data-testid="stButtonGroup"] button:is([data-variant="pills"], [kind^="pills"], '
+               f'[data-testid^="stBaseButton-pills"]):nth-of-type({k})')
         texto = TEXTO_SOBRE.get(comp, "#FFFFFF")
-        on = f'{sel}[aria-pressed="true"], {sel}[data-selected="true"]'
-        reglas.append(f'{sel} {{ background:{grad_comp(comp)} !important; border:2px solid transparent !important;'
-                      f' opacity:.72; transition:opacity .15s, box-shadow .15s; }}')
-        reglas.append(f'{sel} p {{ color:{texto} !important; font-weight:600; }}')
-        reglas.append(f'{sel}:hover {{ opacity:.9; }}')
-        reglas.append(f'{on} {{ opacity:1; box-shadow:0 0 0 2px #FFFFFF, 0 0 0 4px {color_comp(comp)}; }}')
+        on = (f'{sel}:is([aria-pressed="true"], [data-selected="true"], [kind="pillsActive"], '
+              f'[data-testid="stBaseButton-pillsActive"])')
+        reglas.append(f'{on} {{ background:{grad_comp(comp)} !important; border-color:transparent !important; }}')
+        reglas.append(f'{on} p {{ color:{texto} !important; font-weight:600; }}')
         reglas.append(f'{on} p::before {{ content:"✓ "; }}')
     for i, comp in enumerate(COMPETENCIAS):
         # Tarjeta de la competencia en Anecdote y fila en Career path: franja de su color a la izquierda
