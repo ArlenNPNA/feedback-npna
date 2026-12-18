@@ -580,7 +580,43 @@ def html(s: str) -> None:
 # Personas y fechas
 # ---------------------------------------------------------------------------
 def usuario() -> dict:
-    return EMPLEADOS[st.session_state.correo]
+    correo = st.session_state.correo
+    return EMPLEADOS.get(correo, {"correo": correo, "nombre": nombre(correo), "puesto": "", "rol": ""})
+
+
+def actualizar_directorio() -> None:
+    """Suma al directorio a quien ya entró con su cuenta de Google aunque no esté en config.json."""
+    for correo, nom in almacen.personas().items():
+        if correo not in EMPLEADOS:
+            EMPLEADOS[correo] = {"correo": correo, "nombre": nom, "puesto": "", "rol": ""}
+
+
+def login_google_activo() -> bool:
+    """¿Hay login con Google configurado en los Secrets ([auth])?"""
+    try:
+        return "auth" in st.secrets
+    except Exception:
+        return False
+
+
+def correo_npna(cuenta: dict) -> str | None:
+    """El correo de la cuenta de Google si es de NPNA; si no, None.
+    Revisa tres cosas: que termine en @npna.com, que Google lo marque como verificado y que la
+    cuenta pertenezca al Google Workspace de npna.com (dato "hd", que solo pone Google)."""
+    correo = str(cuenta.get("email") or "").strip().lower()
+    verificado = str(cuenta.get("email_verified")).lower() == "true"
+    workspace = str(cuenta.get("hd") or "").strip().lower()
+    if DOMINIO and correo.endswith("@" + DOMINIO) and verificado and workspace == DOMINIO:
+        return correo
+    return None
+
+
+def cerrar_sesion() -> None:
+    st.session_state.clear()
+    if login_google_activo():
+        st.logout()
+    else:
+        st.rerun()
 
 
 def nombre(correo: str) -> str:
@@ -613,7 +649,8 @@ _NIVELES_LIDER = ("Manager", "Sr. Manager", "Director")
 
 
 def _vista_demo() -> str | None:
-    return st.session_state.get("vista_demo")
+    # Fuera del modo demo nadie puede "verse como" HR o líder
+    return st.session_state.get("vista_demo") if almacen.modo_demo() else None
 
 
 def es_hr() -> bool:
@@ -709,9 +746,18 @@ def barra_superior(actual: str) -> None:
                     yo = st.session_state.correo
                     st.markdown(f"**{nombre(yo)}**  \n{puesto(yo)}  \n:gray[{yo}]")
                     if st.button("Sign out", icon=":material/logout:", width="stretch"):
-                        st.session_state.clear()
-                        st.rerun()
+                        cerrar_sesion()
+                    if not almacen.modo_demo():
+                        return
                     st.divider()
+                    # Solo demo: entrar como otra persona del directorio para probar
+                    reales = [st.session_state.get("correo_real", yo)]
+                    opciones = reales + [c for c in EMPLEADOS if c not in reales]
+                    st.session_state._actuar_w = yo
+                    st.selectbox("Act as (demo)", opciones, format_func=nombre, key="_actuar_w",
+                                 on_change=lambda: st.session_state.update(correo=st.session_state._actuar_w),
+                                 help="Demo only: use the app as someone else from the directory. "
+                                      "The first option is you.")
                     # Se guarda en "vista_demo" (no en la llave del widget) para que no se pierda al
                     # cambiar de página: Streamlit trata el widget de cada página como uno distinto.
                     st.session_state._vista_w = st.session_state.get("vista_demo")

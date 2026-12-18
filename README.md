@@ -1,11 +1,12 @@
-# Feedback NPNA · Borrador (demo)
+# Feedback NPNA
 
-Prototipo en Streamlit de la plataforma de feedback, para mostrar el flujo antes de mandarla a hacer.
-**Todo el contenido (personas y feedback) es ficticio.**
+Plataforma de feedback de NPNA en Streamlit. Se entra con la cuenta de Google de NPNA (solo **@npna.com**) y todo queda guardado en una base de datos Postgres, para tener el historial por años.
+
+Mientras `MODO_DEMO = true`, se usan datos ficticios para probar.
 
 ## Qué hace
 
-1. **Inicio de sesión** con correo @npna.com + contraseña.
+1. **Inicio de sesión con Google**, solo cuentas @npna.com (ver "Quién puede entrar").
 2. **Inicio**: bienvenida y "¿Qué tipo de feedback quieres dar?" (Recognition, Anecdote o Quarterly), más las solicitudes que te han hecho y tu resumen.
 3. **Give feedback**
    - *Recognition*: eliges 1 competencia y dices por qué. Abajo, "My stars": tus estrellitas (cada reconocimiento que recibes te da una ★) y los últimos que te dieron. Solo se ven tus resultados, sin comparativa del equipo.
@@ -17,7 +18,7 @@ Prototipo en Streamlit de la plataforma de feedback, para mostrar el flujo antes
 7. **Projects** (líderes: Manager I en adelante): registran sus proyectos con cliente, logo, descripción, fechas y equipo. A cada persona le aparecen en My results, abajo de las anécdotas.
 8. **HR** (solo la gente en `"hr"` de `config.json`): buzón con estatus (Pending / In progress / Attended / Not attended) y nota para la persona, el progreso de todos en una tabla y el detalle visual de cada persona.
 
-Para el demo, el menú del avatar tiene **View as (demo)**: Employee, Leader o HR, para enseñar cada vista con la misma cuenta.
+Con `MODO_DEMO = true`, el menú del avatar tiene **Act as (demo)** (usar la app como otra persona del directorio), **View as (demo)** (Employee, Leader o HR) y **Reset demo data**. Con `MODO_DEMO = false` no aparecen y cada quien es solo quien es.
 
 Las calificaciones salen de las anécdotas (son las que llevan escala 1-5). Se promedian, no se acumulan.
 
@@ -30,37 +31,94 @@ Las calificaciones salen de las anécdotas (son las que llevan escala 1-5). Se p
 | `config.json` | **Aquí se editan** competencias, escala (y qué significa cada valor), tipos, preguntas del quarterly y directorio de prueba |
 | `progression.json` | Roles, niveles, competencias por rol y guía de la sesión del Individual Career Path (de los decks) |
 | `comun.py` | Estilo extra de esta app, barra superior y barritas de resultados |
-| `almacen.py` | Guarda el feedback en `datos/feedback.json` |
-| `datos/semilla_demo.json` | Feedback de ejemplo (se carga la primera vez o con "Reset demo data") |
+| `almacen.py` | Guarda todo en la base de datos (Postgres en producción, `datos/feedback.db` en tu compu) |
+| `datos_cli.py` | Respaldar, importar, recargar la semilla o vaciar la base desde la terminal |
+| `datos/semilla_demo.json` | Feedback de ejemplo (se carga la primera vez en modo demo o con "Reset demo data") |
+| `Dockerfile` | Para publicarla en Google Cloud Run |
+| `secrets_ejemplo.toml` | Plantilla de los Secrets: modo demo, base de datos y login con Google |
 | `estilo_npna.py`, `assets/`, `.streamlit/config.toml` | El mismo kit visual del quiz de diseño |
+
+## Quién puede entrar
+
+Solo cuentas de Google de NPNA, con dos candados:
+
+1. **En Google:** el OAuth client está en modo **Internal**, así que Google solo deja entrar cuentas del Workspace de npna.com.
+2. **En la app** (`comun.py → correo_npna`): el correo debe terminar en `@npna.com`, estar verificado por Google y pertenecer al Workspace de npna.com (dato `hd`). Si no, aparece "Only @npna.com accounts can use this app".
+
+Si los Secrets no tienen la sección `[auth]`, nadie entra (salvo en `MODO_DEMO` en tu compu, con correo + contraseña de demo).
+Quien entra por primera vez aparece en el directorio aunque no esté en `config.json`; agrégalo ahí para ponerle puesto y rol.
 
 ## Correrla en tu compu
 
 ```bash
-pip install -r requirements.txt
-streamlit run app.py
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+cp secrets_ejemplo.toml .streamlit/secrets.toml   # y edítalo
+.venv/bin/streamlit run app.py
 ```
 
-Entra con `arlen.martinez@npna.com` y la contraseña `npna-demo`.
-Para probar como otra persona, usa cualquier correo de `config.json`.
+- Sin `[auth]` y con `MODO_DEMO = true`: entras con `arlen.martinez@npna.com` y la contraseña `npna-demo`.
+- Con `[auth]` (ver abajo): entras con tu cuenta de Google. Agrega `http://localhost:8501/oauth2callback` como redirect URI del OAuth client.
+- La base local es `datos/feedback.db`. La primera vez se llena con tu `datos/feedback.json` anterior (si existe) o con la semilla.
 
-## Subirla a GitHub y Streamlit Cloud
+## Configurar el login con Google (una vez)
 
-1. Crea el repo (privado) en GitHub, por ejemplo `ArlenNPNA/feedback-npna-demo`.
-2. Desde esta carpeta:
-   ```bash
-   git init
-   git add .
-   git commit -m "Borrador app de feedback"
-   git branch -M main
-   git remote add origin https://github.com/ArlenNPNA/feedback-npna-demo.git
-   git push -u origin main
-   ```
-3. En share.streamlit.io → *Create app* → el repo → archivo principal `app.py`.
-4. Opcional: en *Settings → Secrets* pon `APP_PASSWORD = "..."` (ver `secrets_ejemplo.toml`) para cambiar la contraseña de demo.
+1. [console.cloud.google.com](https://console.cloud.google.com) con tu cuenta de NPNA → crea o elige el proyecto (ej. `feedback-npna`).
+2. **Google Auth Platform → Branding**: nombre "NPNA Feedback", correo de soporte.
+3. **Audience**: **Internal** (solo npna.com).
+4. **Clients → Create client** → *Web application*. En *Authorized redirect URIs*:
+   - `http://localhost:8501/oauth2callback` (tu compu)
+   - `https://TU-URL-DE-CLOUD-RUN/oauth2callback` (cuando ya esté publicada)
+5. Copia el *Client ID* y *Client secret* a la sección `[auth.google]` de los Secrets (ver `secrets_ejemplo.toml`).
 
-## Límites del demo (para el proveedor)
+## Publicarla en Google Cloud (no se duerme y los datos duran)
 
-- El inicio de sesión es con contraseña compartida; la versión real debería usar Google/Microsoft SSO.
-- Los datos viven en un archivo JSON que se borra cuando Streamlit Cloud reinicia la app; la versión real necesita base de datos.
-- Por ahora quien recibe feedback ve el nombre de quien se lo dio, y cada quien ve solo sus resultados (no hay vista de manager/HR).
+Cloud Run con una instancia siempre prendida + Cloud SQL (Postgres) con respaldos diarios. Aprox. US$20–25 al mes.
+Necesitas [gcloud](https://cloud.google.com/sdk/docs/install) y un proyecto con facturación. Cambia `PROYECTO` por el tuyo.
+
+```bash
+gcloud config set project PROYECTO
+gcloud services enable run.googleapis.com sqladmin.googleapis.com secretmanager.googleapis.com \
+    cloudbuild.googleapis.com artifactregistry.googleapis.com
+
+# 1) Base de datos con respaldos diarios (30 días) y recuperación a cualquier minuto
+gcloud sql instances create feedback-npna --database-version=POSTGRES_16 --edition=ENTERPRISE \
+    --tier=db-f1-micro --region=us-central1 --backup-start-time=08:00 --retained-backups-count=30 \
+    --enable-point-in-time-recovery --deletion-protection
+gcloud sql databases create feedback --instance=feedback-npna
+gcloud sql users create app --instance=feedback-npna --password='UNA-CONTRASEÑA-LARGA'
+
+# 2) Secrets: crea secrets-produccion.toml (NO lo subas a GitHub) con MODO_DEMO, DATABASE_URL y [auth]
+#    DATABASE_URL = "postgresql://app:UNA-CONTRASEÑA-LARGA@/feedback?host=/cloudsql/PROYECTO:us-central1:feedback-npna"
+gcloud secrets create feedback-secrets --data-file=secrets-produccion.toml
+
+# 3) Permisos para la cuenta de servicio de Cloud Run
+NUM=$(gcloud projects describe PROYECTO --format='value(projectNumber)')
+for rol in roles/secretmanager.secretAccessor roles/cloudsql.client; do
+  gcloud projects add-iam-policy-binding PROYECTO --member="serviceAccount:$NUM-compute@developer.gserviceaccount.com" --role=$rol
+done
+
+# 4) Publicar (desde esta carpeta)
+gcloud run deploy feedback-npna --source . --region=us-central1 --allow-unauthenticated \
+    --min-instances=1 --max-instances=1 --session-affinity --timeout=3600 --memory=1Gi \
+    --add-cloudsql-instances=PROYECTO:us-central1:feedback-npna \
+    --set-secrets=/secrets/secrets.toml=feedback-secrets:latest
+```
+
+- `--allow-unauthenticated` deja abrir la página; el login de Google de la app es el que decide quién entra.
+- `--min-instances=1` es lo que evita que se duerma.
+- Con la URL que te da el paso 4: ponla en `redirect_uri` del secret (`https://.../oauth2callback`) y en el OAuth client, sube la nueva versión del secret (`gcloud secrets versions add feedback-secrets --data-file=secrets-produccion.toml`) y vuelve a correr el paso 4.
+- Para publicar cambios del código: vuelve a correr el paso 4.
+
+## Antes de compartirla con el equipo
+
+1. Respaldo por si acaso: `python datos_cli.py exportar`
+2. En el secret, `MODO_DEMO = false`, y publica de nuevo.
+3. Vacía la base: `python datos_cli.py vaciar` (contra la base de producción; con el [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/postgres/sql-proxy) y su `DATABASE_URL`).
+4. En `config.json`, revisa `empleados` (puesto y rol) y `hr`.
+
+## Respaldos
+
+- Cloud SQL guarda un respaldo diario (30 días) y deja regresar la base a cualquier minuto de los últimos días.
+- Para tener una copia tuya: `python datos_cli.py exportar respaldo.json`.
+- `--deletion-protection` evita borrar la instancia por accidente.
