@@ -59,7 +59,7 @@
     {"clave": "carrera", "titulo": "Career path", "ayuda": "What progress was made on the individual career path goals, and what is the next goal?"}
   ],
 
-  "_nota_roles": "hr: correos que ven la página HR. Los líderes (pueden registrar proyectos) son Manager I en adelante, más quien esté en lideres_extra.",
+  "_nota_roles": "hr: correos que ven la página HR. Los líderes (pueden registrar proyectos) son Manager I en adelante, más quien esté en lideres_extra. Lo que HR asigne en HR → Directory tiene prioridad sobre este archivo.",
   "hr": ["daniela.pisanty@npna.com"],
   "lideres_extra": [],
 

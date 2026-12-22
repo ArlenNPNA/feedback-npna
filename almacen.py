@@ -14,7 +14,7 @@ que la versión anterior en JSON.
 Modo demo (MODO_DEMO = true en los Secrets o en el entorno):
 - La primera vez que la base está vacía, se llena con tu datos/feedback.json local
   (si existe) o con datos/semilla_demo.json.
-- Aparecen "View as (demo)" y "Reset demo data" en el menú del avatar.
+- Aparecen "View as (demo)" y "Delete test data" en el menú del avatar.
 Para publicarla con el equipo: MODO_DEMO = false y vacía la base con
 `python datos_cli.py vaciar` (ver README).
 
@@ -26,6 +26,7 @@ columnas que sirven para buscar):
   proyectos       id, lider, actualizado, datos
   solicitudes_hr  id, de, estado, fecha, datos     (buzón de HR)
   personas        correo, nombre, primer_acceso, ultimo_acceso   (quién ha entrado)
+  directorio      clave, datos                     (puesto, rol y accesos que asigna HR desde la página)
   meta            clave, valor                     (ej. si ya se cargaron los datos iniciales)
 
 Formato de cada registro (igual que antes):
@@ -39,6 +40,7 @@ Formato de cada registro (igual que antes):
   proyectos:   {"id", "nombre", "cliente", "logo", "descripcion", "inicio", "fin", "lider", "equipo", "actualizado"}
   solicitudes_hr: {"id", "de", "fecha", "participar", "lograr", "con_quien", "mensaje", "estado", "nota_hr",
                    "actualizado"}
+  directorio:  {"correo", "nombre", "puesto", "rol", "hr", "lider", "demo", "actualizado", "actualizado_por"}
 """
 from __future__ import annotations
 
@@ -107,6 +109,9 @@ T_SOLICITUDES_HR = _tabla("solicitudes_hr", Column("id", String(32), primary_key
                           Column("fecha", String(16)))
 T_PERSONAS = Table("personas", _meta, Column("correo", String(200), primary_key=True), Column("nombre", Text),
                    Column("primer_acceso", String(16)), Column("ultimo_acceso", String(16)))
+# La clave es el correo; lo que se guarda en modo demo lleva "demo:" antes, para que nadie se dé accesos
+# en el demo y los conserve cuando se apague (ver directorio()).
+T_DIRECTORIO = _tabla("directorio", Column("clave", String(210), primary_key=True))
 T_META = Table("meta", _meta, Column("clave", String(50), primary_key=True), Column("valor", Text))
 
 TABLAS_DATOS = [T_FEEDBACK, T_SOLICITUDES, T_PLANES, T_PROYECTOS, T_SOLICITUDES_HR]
@@ -206,7 +211,8 @@ def cargar() -> dict:
 
         planes = {f.correo: f.datos for f in con.execute(select(T_PLANES.c.correo, T_PLANES.c.datos))}
         datos = {"feedback": lista(T_FEEDBACK), "solicitudes": lista(T_SOLICITUDES), "planes": planes,
-                 "proyectos": lista(T_PROYECTOS), "solicitudes_hr": lista(T_SOLICITUDES_HR)}
+                 "proyectos": lista(T_PROYECTOS), "solicitudes_hr": lista(T_SOLICITUDES_HR),
+                 "directorio": lista(T_DIRECTORIO)}
     _copia, _copia_hora = datos, time.monotonic()
     return datos
 
@@ -330,11 +336,46 @@ def personas() -> dict[str, str]:
 
 
 # ---------------------------------------------------------------------------
+# Directorio: puesto, rol y accesos que asigna HR (se suman a config.json; si hay diferencia, gana esto)
+# ---------------------------------------------------------------------------
+def _clave_directorio(correo: str, demo: bool) -> str:
+    return f"demo:{correo}" if demo else correo
+
+
+def _poner_en_directorio(con: Connection, registro: dict) -> None:
+    clave = _clave_directorio(registro["correo"], bool(registro.get("demo")))
+    con.execute(delete(T_DIRECTORIO).where(T_DIRECTORIO.c.clave == clave))
+    _insertar(con, T_DIRECTORIO, registro, clave=clave)
+
+
+def directorio() -> dict[str, dict]:
+    """{correo: registro}. Lo guardado en modo demo solo cuenta mientras el modo demo esté prendido."""
+    registros = cargar()["directorio"]
+    reales = {r["correo"]: r for r in registros if not r.get("demo")}
+    if not modo_demo():
+        return reales
+    return {**reales, **{r["correo"]: r for r in registros if r.get("demo")}}
+
+
+def guardar_en_directorio(persona: dict, por: str) -> None:
+    """Agrega a una persona o reemplaza sus datos. "por" es el correo de quien hizo el cambio."""
+    with _escribir() as con:
+        _poner_en_directorio(con, {**persona, "demo": modo_demo(), "actualizado": ahora(), "actualizado_por": por})
+
+
+def quitar_del_directorio(correo: str) -> None:
+    with _escribir() as con:
+        con.execute(delete(T_DIRECTORIO).where(T_DIRECTORIO.c.clave == _clave_directorio(correo, modo_demo())))
+
+
+# ---------------------------------------------------------------------------
 # Cargar, reiniciar, vaciar y exportar
 # ---------------------------------------------------------------------------
 def _vaciar(con: Connection) -> None:
+    """Borra el feedback y demás datos. El directorio real se queda (son los accesos); el del demo se borra."""
     for tabla in TABLAS_DATOS:
         con.execute(delete(tabla))
+    con.execute(delete(T_DIRECTORIO).where(T_DIRECTORIO.c.clave.startswith("demo:")))
 
 
 def _importar(con: Connection, datos: dict) -> None:
@@ -349,6 +390,8 @@ def _importar(con: Connection, datos: dict) -> None:
         _insertar(con, T_PROYECTOS, registro)
     for registro in datos.get("solicitudes_hr", []):
         _insertar(con, T_SOLICITUDES_HR, registro)
+    for registro in datos.get("directorio", []):
+        _poner_en_directorio(con, registro)
 
 
 def _leer_json(ruta: Path) -> dict:
@@ -376,7 +419,7 @@ def reiniciar_demo() -> None:
 
 
 def vaciar() -> None:
-    """Borra todo el feedback, solicitudes, planes, proyectos y buzón de HR. No se puede deshacer."""
+    """Borra todo el feedback, solicitudes, planes, proyectos y buzón de HR (no el directorio). No se puede deshacer."""
     with _escribir() as con:
         _vaciar(con)
 

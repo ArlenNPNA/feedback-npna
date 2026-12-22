@@ -173,7 +173,8 @@ PROGRESION: dict = json.loads((RAIZ / "progression.json").read_text(encoding="ut
 TIPOS: dict[str, dict] = CONFIG["tipos"]
 TIPOS_SOLICITUD = ["anecdote", "quarterly"]   # Recognition es espontáneo: no se pide
 PREGUNTAS_Q: list[dict] = CONFIG["preguntas_quarterly"]
-EMPLEADOS: dict[str, dict] = {e["correo"]: e for e in CONFIG["empleados"]}
+# Directorio completo. actualizar_directorio() lo pone al día con lo que asigna HR y con quien ya entró.
+EMPLEADOS: dict[str, dict] = {e["correo"]: dict(e) for e in CONFIG["empleados"]}
 DOMINIO = CONFIG.get("dominio_permitido", "").lower().lstrip("@")
 
 P = npna.PALETA
@@ -585,10 +586,16 @@ def usuario() -> dict:
 
 
 def actualizar_directorio() -> None:
-    """Suma al directorio a quien ya entró con su cuenta de Google aunque no esté en config.json."""
+    """Junta el directorio: config.json + quien ya entró con su cuenta de Google + lo que asignó HR."""
+    nuevo = {e["correo"]: dict(e) for e in CONFIG["empleados"]}
     for correo, nom in almacen.personas().items():
-        if correo not in EMPLEADOS:
-            EMPLEADOS[correo] = {"correo": correo, "nombre": nom, "puesto": "", "rol": ""}
+        nuevo.setdefault(correo, {"correo": correo, "nombre": nom, "puesto": "", "rol": ""})
+    for correo, registro in almacen.directorio().items():
+        nuevo[correo] = {**nuevo.get(correo, {}), **registro}
+    # Se actualiza el mismo diccionario (sin vaciarlo) porque lo comparten todas las sesiones
+    EMPLEADOS.update(nuevo)
+    for correo in [c for c in list(EMPLEADOS) if c not in nuevo]:
+        EMPLEADOS.pop(correo, None)
 
 
 def login_google_activo() -> bool:
@@ -648,6 +655,20 @@ VISTAS_DEMO = ["Employee", "Leader", "HR"]
 _NIVELES_LIDER = ("Manager", "Sr. Manager", "Director")
 
 
+def tiene_acceso_hr(correo: str) -> bool:
+    """Lo que asignó HR en la página; si no ha asignado nada, la lista "hr" de config.json."""
+    return bool(EMPLEADOS.get(correo, {}).get("hr", correo in HR))
+
+
+def es_lider_extra(correo: str) -> bool:
+    """Puede registrar proyectos aunque su rol sea menor a Manager I."""
+    return bool(EMPLEADOS.get(correo, {}).get("lider", correo in LIDERES_EXTRA))
+
+
+def rol_es_lider(rol: str) -> bool:
+    return rol.startswith(_NIVELES_LIDER)
+
+
 def _vista_demo() -> str | None:
     # Fuera del modo demo nadie puede "verse como" HR o líder
     return st.session_state.get("vista_demo") if almacen.modo_demo() else None
@@ -656,16 +677,16 @@ def _vista_demo() -> str | None:
 def es_hr() -> bool:
     """¿La persona que entró ve la página de HR?"""
     vista = _vista_demo()
-    return vista == "HR" if vista else st.session_state.correo in HR
+    return vista == "HR" if vista else tiene_acceso_hr(st.session_state.correo)
 
 
 def es_lider() -> bool:
-    """¿Puede registrar proyectos? (Manager I en adelante, HR o lideres_extra)."""
+    """¿Puede registrar proyectos? (Manager I en adelante, HR o con permiso de HR)."""
     vista = _vista_demo()
     if vista:
         return vista in ("Leader", "HR")
     yo = st.session_state.correo
-    return yo in HR or yo in LIDERES_EXTRA or rol_de(yo).startswith(_NIVELES_LIDER)
+    return tiene_acceso_hr(yo) or es_lider_extra(yo) or rol_es_lider(rol_de(yo))
 
 
 def colegas(excepto: str) -> list[str]:
@@ -719,6 +740,36 @@ def circulo_calif(valor: float | None) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Borrar los datos de prueba (solo modo demo)
+# ---------------------------------------------------------------------------
+def _borrar_pruebas() -> None:
+    if not almacen.modo_demo():      # fuera del demo esto borraría feedback real
+        return
+    almacen.reiniciar_demo()
+    # Olvida lo que quedó escrito en los formularios; conserva quién entró y qué vista eligió
+    for clave in [c for c in st.session_state if c not in ("correo", "correo_real", "vista_demo")]:
+        del st.session_state[clave]
+    st.toast("Test data deleted. Only the sample data is left.", icon=":material/check_circle:")
+
+
+def boton_borrar_pruebas() -> None:
+    """Va en el menú del avatar. Pide confirmación ahí mismo (una ventana aparte quedaría tapada por el menú)."""
+    if not st.session_state.get("confirmar_borrar"):
+        st.caption("Demo only: deletes what was added while testing and keeps the sample data.")
+        st.button("Delete test data", icon=":material/delete:", type="secondary", width="stretch", key="borrar_pedir",
+                  on_click=lambda: st.session_state.update(confirmar_borrar=True))
+        return
+    st.markdown("**Delete test data?**")
+    st.caption("This deletes everything anyone added or changed while testing: feedback, requests, career plans, "
+               "projects, requests to HR and directory changes. The sample data goes back to how it was at the "
+               "start. This can't be undone.")
+    a, b = st.columns(2, gap="small")
+    a.button("Cancel", key="borrar_no", type="secondary", width="stretch",
+             on_click=lambda: st.session_state.update(confirmar_borrar=False))
+    b.button("Yes, delete", key="borrar_si", type="primary", width="stretch", on_click=_borrar_pruebas)
+
+
+# ---------------------------------------------------------------------------
 # Barra superior (logo + navegación + usuario)
 # ---------------------------------------------------------------------------
 def barra_superior(actual: str) -> None:
@@ -766,10 +817,7 @@ def barra_superior(actual: str) -> None:
                                              vista_demo=st.session_state._vista_w),
                                          help="Demo only: see the app as an employee, a leader or HR. "
                                               "Clear it to go back to your real role.")
-                    st.caption("Demo only: puts back the sample feedback.")
-                    if st.button("Reset demo data", type="secondary", width="stretch"):
-                        almacen.reiniciar_demo()
-                        st.rerun()
+                    boton_borrar_pruebas()
 
 
 def aviso(texto: str) -> None:
@@ -854,10 +902,9 @@ def rol_sugerido(puesto_txt: str) -> str:
 
 
 def rol_de(correo: str) -> str:
-    """Rol de la persona: el de su Career path si ya lo guardó; si no, el del directorio
-    (config.json) o, como último recurso, el sugerido por su puesto."""
-    return (almacen.leer_plan(correo).get("rol") or EMPLEADOS.get(correo, {}).get("rol")
-            or rol_sugerido(puesto(correo)))
+    """Rol de la persona: el del directorio (lo asigna HR) o, si no tiene, el sugerido por su puesto.
+    No se toma del Career path: el rol da permisos, así que nadie puede elegir el suyo."""
+    return EMPLEADOS.get(correo, {}).get("rol") or rol_sugerido(puesto(correo))
 
 
 def familia_de(rol: str) -> str:
