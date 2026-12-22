@@ -15,10 +15,10 @@ Mientras `MODO_DEMO = true`, se usan datos ficticios para probar.
 4. **Requests**: pedirle feedback (solo Anecdote o Quarterly; Recognition no se pide) a una o varias personas y responder lo que te piden.
 5. **My results**: "Average by competency" (barra = promedio; cada punto = una calificación, con el detalle al pasar el cursor o dar clic), reconocimientos, quarterlies con el avance de cada trimestre y el feedback que tú has dado. Se puede filtrar por trimestre.
 6. **Career path**: Individual Career Path con el Progression Framework: rol actual y siguiente paso, autoevaluación, competencias (tu calificación vs. el promedio de tu feedback), metas SMART y notas para la sesión con tu líder. Abajo, un buzón para mandarle a HR en qué te gustaría participar, qué quieres lograr y con quién te gustaría trabajar.
-7. **Projects** (líderes: Manager I en adelante): registran sus proyectos con cliente, logo, descripción, fechas y equipo. A cada persona le aparecen en My results, abajo de las anécdotas.
-8. **HR** (solo la gente en `"hr"` de `config.json`): buzón con estatus (Pending / In progress / Attended / Not attended) y nota para la persona, el progreso de todos en una tabla y el detalle visual de cada persona.
+7. **Projects** (líderes: Manager I en adelante, según el rol que asigna HR): registran sus proyectos con cliente, logo, descripción, fechas y equipo. A cada persona le aparecen en My results, abajo de las anécdotas.
+8. **HR** (solo la gente en `"hr"` de `config.json` o con *HR access* en Directory): buzón con estatus (Pending / In progress / Attended / Not attended) y nota para la persona, el progreso de todos en una tabla, el detalle visual de cada persona y el directorio (**Directory**): dar de alta personas y asignar puesto, rol y accesos.
 
-Con `MODO_DEMO = true`, el menú del avatar tiene **Act as (demo)** (usar la app como otra persona del directorio), **View as (demo)** (Employee, Leader o HR) y **Reset demo data**. Con `MODO_DEMO = false` no aparecen y cada quien es solo quien es.
+Con `MODO_DEMO = true`, el menú del avatar tiene **Act as (demo)** (usar la app como otra persona del directorio), **View as (demo)** (Employee, Leader o HR) y **Delete test data**. Con `MODO_DEMO = false` no aparecen y cada quien es solo quien es.
 
 Las calificaciones salen de las anécdotas (son las que llevan escala 1-5). Se promedian, no se acumulan.
 
@@ -33,7 +33,7 @@ Las calificaciones salen de las anécdotas (son las que llevan escala 1-5). Se p
 | `comun.py` | Estilo extra de esta app, barra superior y barritas de resultados |
 | `almacen.py` | Guarda todo en la base de datos (Postgres en producción, `datos/feedback.db` en tu compu) |
 | `datos_cli.py` | Respaldar, importar, recargar la semilla o vaciar la base desde la terminal |
-| `datos/semilla_demo.json` | Feedback de ejemplo (se carga la primera vez en modo demo o con "Reset demo data") |
+| `datos/semilla_demo.json` | Feedback de ejemplo (se carga la primera vez en modo demo o con "Delete test data") |
 | `Dockerfile` | Para publicarla en Google Cloud Run |
 | `secrets_ejemplo.toml` | Plantilla de los Secrets: modo demo, base de datos y login con Google |
 | `estilo_npna.py`, `assets/`, `.streamlit/config.toml` | El mismo kit visual del quiz de diseño |
@@ -46,7 +46,8 @@ Solo cuentas de Google de NPNA, con dos candados:
 2. **En la app** (`comun.py → correo_npna`): el correo debe terminar en `@npna.com`, estar verificado por Google y pertenecer al Workspace de npna.com (dato `hd`). Si no, aparece "Only @npna.com accounts can use this app".
 
 Si los Secrets no tienen la sección `[auth]`, nadie entra (salvo en `MODO_DEMO` en tu compu, con correo + contraseña de demo).
-Quien entra por primera vez aparece en el directorio aunque no esté en `config.json`; agrégalo ahí para ponerle puesto y rol.
+Quien entra por primera vez aparece en el directorio aunque no esté en `config.json`; HR le pone puesto y rol en **HR → Directory**. También puede dar de alta a alguien antes de que entre.
+Lo que HR guarda en Directory tiene prioridad sobre `config.json`. Lo que se guarda ahí con `MODO_DEMO = true` deja de contar al apagar el modo demo.
 
 ## Correrla en tu compu
 
@@ -115,7 +116,7 @@ gcloud run deploy feedback-npna --source . --region=us-central1 --allow-unauthen
 1. Respaldo por si acaso: `python datos_cli.py exportar`
 2. En el secret, `MODO_DEMO = false`, y publica de nuevo.
 3. Vacía la base: `python datos_cli.py vaciar` (contra la base de producción; con el [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/postgres/sql-proxy) y su `DATABASE_URL`).
-4. En `config.json`, revisa `empleados` (puesto y rol) y `hr`.
+4. En `config.json`, revisa que `hr` tenga a la primera persona de HR; ella asigna lo demás en **HR → Directory**.
 
 ## Respaldos
 

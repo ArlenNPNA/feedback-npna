@@ -39,7 +39,6 @@ plan = almacen.leer_plan(yo)
 ss.setdefault("icp_nonce", 0)
 if ss.get("icp_de") != yo:
     ss.icp_de = yo
-    ss.icp_rol = comun.rol_de(yo)
     ss.icp_lider = plan.get("lider")
     ss.icp_estado = plan.get("estado", ESTADOS_PLAN[0])
     for clave, _, _ in CAMPOS_YO:
@@ -64,7 +63,10 @@ avance_slot = der.container()
 with st.container(key="tarjeta_rol"):
     a, b, c = st.columns([1, 1, 1], gap="medium", vertical_alignment="top")
     with a:
-        rol = st.selectbox("You are", ROLES, key="icp_rol")
+        rol = comun.rol_de(yo)
+        comun.html(f'<div class="fb-sigrol"><span>You are</span>'
+                   f'<b style="color:{comun.color_rol(rol)}">{escape(rol)}</b></div>')
+        st.caption("HR assigns your role. If it isn't right, tell HR.")
     i_rol = ROLES.index(rol)
     siguiente = ROLES[i_rol + 1] if i_rol + 1 < len(ROLES) else None
     with b:

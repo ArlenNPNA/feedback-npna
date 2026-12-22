@@ -1,4 +1,6 @@
-"""HR: solo lo ve HR. Buzón de solicitudes (con estatus), progreso de cada persona y todos los proyectos."""
+"""HR: solo lo ve HR. Buzón de solicitudes (con estatus), progreso de cada persona, todos los proyectos
+y el directorio (altas, puestos, roles y accesos)."""
+import re
 from html import escape
 
 import pandas as pd
@@ -29,7 +31,7 @@ with st.container(horizontal=True, gap="medium"):
         with st.container(key=f"kpi_hr_{estado.replace(' ', '_').lower()}"):
             comun.html(f'<div class="v">{cuenta[estado]}</div><div class="k">{texto}</div>')
 
-t_sol, t_gente, t_proy = st.tabs(["Requests", "People", "Projects"])
+t_sol, t_gente, t_proy, t_dir = st.tabs(["Requests", "People", "Projects", "Directory"])
 
 # =========================================================================
 # BUZÓN
@@ -183,3 +185,71 @@ with t_proy, st.container(key="tarjeta_hr_proy"):
         comun.html(f'<div class="fb-proyectos">{"".join(comun.tarjeta_proyecto(p) for p in proyectos)}</div>')
     else:
         st.caption("No projects yet.")
+
+# =========================================================================
+# DIRECTORIO: altas, puestos, roles y accesos
+# =========================================================================
+with t_dir, st.container(key="tarjeta_hr_dir"):
+    comun.html('<p class="fb-titulo chico">Directory and access</p>'
+               '<p class="fb-sub">Add people and set their job title, role and access. Someone you add here can be '
+               'picked for projects and feedback right away, even before their first sign-in.</p>')
+    if almacen.modo_demo():
+        comun.aviso("Demo mode is on: changes made here only count while it stays on.")
+    ss.setdefault("dir_nonce", 0)
+    NUEVA = "+ Add a new person"
+    elegida = st.selectbox("Person", [NUEVA] + sorted(comun.EMPLEADOS, key=comun.nombre), key=f"dir_quien_{ss.dir_nonce}",
+                           format_func=lambda c: c if c == NUEVA else comun.etiqueta_persona(c))
+    alta = elegida == NUEVA
+    actual = {} if alta else comun.EMPLEADOS[elegida]
+    roles = [r["rol"] for r in comun.PROGRESION["roles"]]
+    k = f"{ss.dir_nonce}_{elegida}"          # campos nuevos por persona, para que carguen sus datos
+
+    a, b = st.columns(2, gap="medium")
+    correo_d = a.text_input("Email", value="" if alta else elegida, disabled=not alta, key=f"dir_correo_{k}",
+                            placeholder=f"name@{comun.DOMINIO}").strip().lower()
+    nombre_d = b.text_input("Full name", value="" if alta else comun.nombre(elegida), key=f"dir_nombre_{k}").strip()
+    a, b = st.columns(2, gap="medium")
+    puesto_d = a.text_input("Job title", value=actual.get("puesto", ""), key=f"dir_puesto_{k}",
+                            placeholder="E.g. Marketing Associate · Marketing & Communications").strip()
+    rol_d = b.selectbox("Role", roles, index=roles.index(actual["rol"]) if actual.get("rol") in roles else None,
+                        key=f"dir_rol_{k}", placeholder="Choose a role")
+    a, b = st.columns(2, gap="medium")
+    lider_d = a.checkbox("Can register projects", value=not alta and comun.es_lider_extra(elegida),
+                         key=f"dir_lider_{k}", help="Manager I and above, and HR, can always register projects.")
+    soy_yo = elegida == yo
+    hr_d = b.checkbox("HR access", value=not alta and comun.tiene_acceso_hr(elegida), key=f"dir_hr_{k}",
+                      disabled=soy_yo, help="You can't change your own HR access." if soy_yo else
+                      "Sees this page: everyone's ratings, career plans and requests to HR.")
+
+    _, x, y = st.columns([2, 1, 1], gap="small")
+    # Solo se puede quitar a quien se agregó aquí y todavía no entra (ej. un correo mal escrito)
+    en_config = any(e["correo"] == elegida for e in comun.CONFIG["empleados"])
+    if not alta and not en_config and elegida not in almacen.personas():
+        if x.button("Remove", key=f"dir_quitar_{k}", icon=":material/delete:", width="stretch"):
+            almacen.quitar_del_directorio(elegida)
+            ss.mensaje_ok = f"{comun.nombre(elegida)} was removed from the directory."
+            ss.dir_nonce += 1
+            st.rerun()
+    if y.button("Add person" if alta else "Save changes", key=f"dir_guardar_{k}", type="primary",
+                icon=":material/save:", width="stretch"):
+        if alta and not re.fullmatch(r"[a-z0-9._+-]+@" + re.escape(comun.DOMINIO), correo_d):
+            st.warning(f"Use a valid @{comun.DOMINIO} email.", icon=":material/mail:")
+        elif alta and correo_d in comun.EMPLEADOS:
+            st.warning("That person is already in the directory. Pick them from the list above.",
+                       icon=":material/person_search:")
+        elif not nombre_d or not rol_d:
+            st.warning("Add the person's name and role.", icon=":material/edit_note:")
+        else:
+            almacen.guardar_en_directorio({"correo": correo_d, "nombre": nombre_d, "puesto": puesto_d, "rol": rol_d,
+                                           "hr": hr_d, "lider": lider_d}, por=yo)
+            ss.mensaje_ok = f"{nombre_d} {'added to the directory' if alta else 'updated'}."
+            ss.dir_nonce += 1
+            st.rerun()
+
+    st.write("")
+    st.dataframe(pd.DataFrame([{
+        "Person": comun.nombre(c), "Email": c, "Job title": comun.puesto(c), "Role": comun.rol_de(c),
+        "Registers projects": (comun.tiene_acceso_hr(c) or comun.es_lider_extra(c)
+                               or comun.rol_es_lider(comun.rol_de(c))),
+        "HR access": comun.tiene_acceso_hr(c),
+    } for c in sorted(comun.EMPLEADOS, key=comun.nombre)]), hide_index=True, width="stretch")

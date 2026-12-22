@@ -43,7 +43,12 @@ with st.container(key="tarjeta_proy_form"):
     sigue = e.checkbox("Ongoing", value=not base.get("fin") if editando else True, key=f"proy_sigue_{n}")
     fin = d.date_input("End", value=comun._fecha_dia(base.get("fin")) or date.today(), key=f"proy_fin_{n}",
                        format="MM/DD/YYYY", disabled=sigue)
-    equipo = st.multiselect("Team", comun.colegas(yo), default=[c for c in base.get("equipo", []) if c != yo],
+    # Se puede elegir a todos menos a quien lidera el proyecto (que no siempre es quien lo edita: HR también puede)
+    lider_p = base.get("lider", yo)
+    en_equipo = [c for c in base.get("equipo", []) if c != lider_p]
+    opciones = comun.colegas(lider_p)
+    opciones += [c for c in en_equipo if c not in opciones]   # alguien que ya no está en el directorio
+    equipo = st.multiselect("Team", opciones, default=en_equipo,
                             key=f"proy_equipo_{n}", format_func=comun.etiqueta_persona,
                             placeholder="Choose the people who worked on it")
     f, g = st.columns([2, 1], gap="medium", vertical_alignment="center")
@@ -75,7 +80,7 @@ with st.container(key="tarjeta_proy_form"):
             almacen.guardar_proyecto({
                 "id": base.get("id"), "nombre": nombre_p.strip(), "cliente": cliente.strip(), "logo": logo_uri,
                 "descripcion": descripcion.strip(), "inicio": inicio.isoformat(),
-                "fin": None if sigue else fin.isoformat(), "lider": base.get("lider", yo), "equipo": equipo,
+                "fin": None if sigue else fin.isoformat(), "lider": lider_p, "equipo": equipo,
             })
             ss.mensaje_ok = f"Project {'updated' if editando else 'saved'}: {nombre_p.strip()}."
             ss.proy_editar = None
