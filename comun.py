@@ -11,6 +11,7 @@ comun.py — Piezas que comparten todas las páginas de la app de feedback
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 from html import escape
 from pathlib import Path
@@ -43,6 +44,8 @@ _PALETA_LISTONES = {
     "Technical Capabilities": ("#599BB7", "#81B4D3"),
 }
 COLOR_COMP: dict[str, list[str]] = {c: [o, _mezcla(o, cl), cl] for c, (o, cl) in _PALETA_LISTONES.items()}
+# Sombra de NPNA: 30% de opacidad, ángulo 90° (hacia abajo), distancia 2 y desenfoque 4
+SOMBRA = "0 2px 4px rgba(0, 0, 0, .30)"
 SOMBREADO = "#EFF1F5"      # fondo gris de cajas (descripciones, encabezados de tarjeta)
 COMPORTAMIENTOS: dict[str, list[str]] = {c["nombre"]: c.get("comportamientos", []) for c in CONFIG["competencias"]}
 TEXTO_SOBRE: dict[str, str] = {}   # todas las píldoras con degradado llevan texto blanco
@@ -141,7 +144,7 @@ def tarjetas_valores(anecdotas: list[dict], solo: str | None = None) -> str:
             tarjetas.append(
                 f'<div class="fb-valor"><div class="fb-vcab">{icono_comp(comp)}'
                 f'<span class="t">{_e(comp)}</span></div>{calif}'
-                f'<div class="fb-vquien"><div class="q"><span class="av">{_e(nombre(f["de"])[:1].upper())}</span>'
+                f'<div class="fb-vquien"><div class="q">{avatar(f["de"], 28)}'
                 f'{_e(nombre(f["de"]))}</div><div class="d">{_e(puesto(f["de"]))}<br>'
                 f'{trimestre_de(f["fecha"])} · {fecha_bonita(f["fecha"])}</div></div>'
                 f'<div class="fb-vbtns">{botones}</div></div>')
@@ -225,10 +228,17 @@ header[data-testid="stHeader"] {{ display: none; }}
 .st-key-barra {{ background:{P['blanco']}; border-bottom:1px solid #DFE4EC; box-shadow: 0 1px 6px rgba(20,33,74,.05);
     padding: 12px max(24px, calc((100% - 1140px) / 2)); min-height: 70px; justify-content: center; }}
 /* Avatar con iniciales (menú de usuario) */
-.st-key-avatar button {{ width:44px; height:44px; min-height:44px; padding:0 !important; border-radius:50% !important;
+.st-key-avatar button {{ position:relative; width:44px; height:44px; min-height:44px; padding:0 !important; border-radius:50% !important;
     background:{P['marino']} !important; border:none !important; }}
 .st-key-avatar button p {{ color:{P['blanco']} !important; font-weight:700; font-size:14px; }}
 .st-key-avatar button svg, .st-key-avatar [data-testid="stIconMaterial"] {{ display:none; }}
+
+/* Círculo de una persona: sus iniciales y, encima, su foto de Google cuando ya entró con su cuenta */
+.fb-av {{ position:relative; flex:0 0 auto; border-radius:50%; overflow:hidden; background:{AZUL_SUAVE};
+    color:{P['marino']}; display:inline-flex; align-items:center; justify-content:center; font-weight:700; line-height:1; }}
+.fb-av.oscuro {{ background:{P['marino']}; color:#FFFFFF; }}
+/* Sin ancho fijo: si la foto no carga mide 0 y no tapa las iniciales con el ícono de imagen rota */
+.fb-av img {{ position:absolute; top:0; left:0; max-width:100%; }}
 
 /* Hero del inicio: banda blanca a lo ancho */
 .st-key-hero {{ background:{P['blanco']}; border-bottom:1px solid #DFE4EC;
@@ -424,8 +434,6 @@ textarea {{ resize: none !important; }}
 .fb-vcal b {{ font-size:16px; color:{P['marino']}; }}
 .fb-vquien {{ background:{SOMBREADO}; border-radius:8px; padding:14px 16px; }}
 .fb-vquien .q {{ display:flex; align-items:center; gap:10px; font-size:15px; color:{P['marino']}; }}
-.fb-vquien .av {{ flex:0 0 28px; height:28px; border-radius:50%; background:{P['marino']}; color:#FFFFFF;
-    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; }}
 .fb-vquien .d {{ font-size:13px; color:{P['gris_texto']}; margin-top:10px; line-height:1.5; }}
 .fb-vbtns {{ display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }}
 .fb-vbtn {{ position:relative; flex:1 1 0; text-align:center; border:1.5px solid {P['marino']}; border-radius:999px;
@@ -471,9 +479,35 @@ textarea {{ resize: none !important; }}
 @keyframes fb-aparece {{ from {{ opacity:0; transform:translateX(6px); }} to {{ opacity:1; transform:none; }} }}
 
 /* Proyectos */
-.fb-proyectos {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:20px; margin-top:12px; }}
-.fb-proy {{ background:{P['blanco']}; border:1px solid #E3E8F0; border-radius:14px; padding:20px 22px;
-    box-shadow:0 2px 10px rgba(20,33,74,.06); display:flex; flex-direction:column; gap:10px; }}
+[class*="st-key-proylista_"] {{ gap:22px !important; margin-top:16px; padding-bottom:6px; }}
+[class*="st-key-proylista_"] [data-testid="stHorizontalBlock"] {{ align-items:stretch; }}
+[class*="st-key-proylista_"] [data-testid="stColumn"] > div,
+[class*="st-key-proylista_"] [data-testid="stColumn"] > div > [data-testid="stLayoutWrapper"] {{ height:100%; }}
+[class*="st-key-proycard_"] {{ position:relative; height:100%; background:{P['blanco']}; border:none; border-radius:14px;
+    box-shadow:{SOMBRA}; padding:20px 22px; gap:12px !important; transition:transform .15s; }}
+[class*="st-key-proycard_"]:hover {{ transform:translateY(-2px); }}
+[class*="st-key-proycard_"]:has([class*="st-key-proyabrir_"] button:focus-visible) {{ outline:2px solid {P['marino']};
+    outline-offset:3px; }}
+/* Botón invisible que cubre la tarjeta: picarle en cualquier parte abre el proyecto */
+[class*="st-key-proyabrir_"], [class*="st-key-kpiabrir_"] {{ position:absolute !important; inset:0; z-index:1;
+    width:100% !important; height:100% !important; }}
+[class*="st-key-proyabrir_"] *, [class*="st-key-kpiabrir_"] * {{ width:100% !important; height:100% !important; }}
+[class*="st-key-proyabrir_"] button, [class*="st-key-kpiabrir_"] button {{ opacity:0; cursor:pointer; }}
+/* Editar y borrar van encima de ese botón, en la misma línea que el equipo (en el celular, abajo) */
+[class*="st-key-proyacc_"] {{ position:relative; z-index:2; margin-top:auto; }}
+[class*="st-key-proyacc_"] button {{ padding:4px 12px !important; min-height:32px; }}
+[class*="st-key-proyacc_"] button p {{ font-size:13px !important; }}
+@media (min-width:1000px) {{
+    [class*="st-key-proycard_"] > div:has([class*="st-key-proyacc_"]), [class*="st-key-proycard_"] > [class*="st-key-proyacc_"] {{
+        position:absolute; right:22px; bottom:20px; width:auto !important; z-index:2; }}
+    [class*="st-key-proycard_"]:has([class*="st-key-proyacc_"]) .eq {{ flex-wrap:nowrap; padding-right:196px; min-height:40px; }}
+}}
+/* Streamlit le resta espacio abajo a cada texto; aquí dejaría el contenido pegado al borde */
+[class*="st-key-proycard_"] [data-testid="stMarkdownContainer"], [class*="st-key-kpi_hr"] [data-testid="stMarkdownContainer"],
+[data-testid="stMarkdownContainer"]:has(> .fb-pdet) {{ margin-bottom:0 !important; }}
+[class*="st-key-proycard_"] > div:has(.fb-proy), [class*="st-key-proycard_"] div:has(> .fb-proy),
+[class*="st-key-proycard_"] div:has(> div > .fb-proy) {{ flex:1 1 auto; }}
+.fb-proy {{ display:flex; flex-direction:column; gap:10px; }}
 .fb-proy .cab {{ display:flex; align-items:center; gap:14px; }}
 .fb-proy .cab .t {{ flex:1; min-width:0; }}
 .fb-proy .cab b {{ display:block; font-size:17px; color:{P['marino']}; line-height:1.25; }}
@@ -483,15 +517,28 @@ textarea {{ resize: none !important; }}
     color:{P['marino']}; font-weight:700; }}
 .fb-proy .fechas {{ font-size:13px; color:{P['marino']}; background:{SOMBREADO}; border-radius:6px; padding:6px 10px;
     align-self:flex-start; }}
-.fb-proy .desc {{ font-size:14px; line-height:1.5; color:{P['marino']}; }}
+.fb-proy .desc {{ font-size:14px; line-height:1.5; color:{P['marino']}; display:-webkit-box; -webkit-line-clamp:3;
+    -webkit-box-orient:vertical; overflow:hidden; }}
 .fb-proy .eq {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:auto; padding-top:6px;
     border-top:1px solid #EEF1F5; font-size:13px; color:{P['gris_texto']}; }}
 .fb-proy .avs {{ display:flex; }}
-.fb-proy .av {{ width:28px; height:28px; border-radius:50%; background:{AZUL_SUAVE}; color:{P['marino']};
-    display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;
-    border:2px solid #FFFFFF; margin-left:-6px; }}
-.fb-proy .av:first-child {{ margin-left:0; }}
-.fb-proy .av.lider {{ background:{P['marino']}; color:#FFFFFF; }}
+.fb-proy .fb-av {{ border:2px solid #FFFFFF; margin-left:-6px; }}
+.fb-proy .fb-av:first-child {{ margin-left:0; }}
+.fb-proy .avs {{ flex:0 0 auto; }}
+/* Ventana con toda la información del proyecto */
+[data-testid="stDialog"] > div:has(.fb-pdet) {{ max-width:820px !important; margin-left:auto; margin-right:auto; }}
+.fb-pdet .cab {{ display:flex; align-items:center; gap:18px; margin-bottom:18px; }}
+.fb-pdet .cab .t {{ flex:1; min-width:0; }}
+.fb-pdet .cab b {{ display:block; font-size:24px; line-height:1.2; color:{P['marino']}; }}
+.fb-pdet .cab .t span {{ font-size:15px; color:{P['gris_texto']}; }}
+.fb-pdet .datos {{ display:flex; flex-wrap:wrap; gap:12px 36px; background:{SOMBREADO}; border-radius:10px;
+    padding:14px 18px; font-size:15px; }}
+.fb-pdet small {{ display:block; font-size:12px; color:{P['gris_texto']}; margin-bottom:2px; }}
+.fb-pdet h5 {{ font-size:16px; font-weight:700; color:{P['marino']}; margin:22px 0 8px; padding:0; }}
+.fb-pdet .desc {{ font-size:15px; line-height:1.6; white-space:pre-line; }}
+.fb-pdet .gente {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:16px 20px; }}
+.fb-pdet .gente > div {{ display:flex; align-items:center; gap:12px; font-size:15px; line-height:1.3; }}
+.fb-pdet .gente small {{ margin:2px 0 0; }}
 .fb-chip.no {{ background:#FBE3E3; color:#9B1C1C; }}
 .fb-chip.prog {{ background:#E1ECF7; color:#1D5C92; }}
 
@@ -500,6 +547,10 @@ textarea {{ resize: none !important; }}
     padding:16px 18px; gap:4px !important; flex:1 1 0; }}
 [class*="st-key-kpi_hr"] .v {{ font-size:30px; font-weight:700; line-height:1; color:{P['marino']}; }}
 [class*="st-key-kpi_hr"] .k {{ font-size:13px; color:{P['gris_texto']}; margin-top:4px; }}
+/* Tarjeta de Anecdotes en HR: se puede picar */
+.st-key-kpi_hrp_anecdotes {{ position:relative; cursor:pointer; transition:background .15s; }}
+.st-key-kpi_hrp_anecdotes:hover {{ background:{SOMBREADO}; }}
+.st-key-kpi_hrp_anecdotes:has(button:focus-visible) {{ outline:2px solid {P['marino']}; outline-offset:2px; }}
 .fb-qgraf.fija {{ display:block; position:static; width:auto; box-shadow:none; padding:0; animation:none; }}
 
 /* Buzón de HR */
@@ -588,8 +639,9 @@ def usuario() -> dict:
 def actualizar_directorio() -> None:
     """Junta el directorio: config.json + quien ya entró con su cuenta de Google + lo que asignó HR."""
     nuevo = {e["correo"]: dict(e) for e in CONFIG["empleados"]}
-    for correo, nom in almacen.personas().items():
-        nuevo.setdefault(correo, {"correo": correo, "nombre": nom, "puesto": "", "rol": ""})
+    for correo, cuenta in almacen.cuentas().items():
+        nuevo.setdefault(correo, {"correo": correo, "nombre": cuenta["nombre"], "puesto": "", "rol": ""})
+        nuevo[correo]["foto"] = cuenta["foto"]
     for correo, registro in almacen.directorio().items():
         nuevo[correo] = {**nuevo.get(correo, {}), **registro}
     # Se actualiza el mismo diccionario (sin vaciarlo) porque lo comparten todas las sesiones
@@ -631,6 +683,28 @@ def nombre(correo: str) -> str:
         return EMPLEADOS[correo]["nombre"]
     # Si no está en el directorio, arma el nombre con el correo: valeria.torres@… → Valeria Torres
     return " ".join(x.capitalize() for x in correo.split("@")[0].replace("_", ".").split(".") if x)
+
+
+def iniciales(correo: str) -> str:
+    return "".join(p[0] for p in nombre(correo).split()[:2]).upper()
+
+
+def foto_segura(url) -> str:
+    """El enlace a la foto, solo si de verdad es de Google (se escribe tal cual en la página)."""
+    url = str(url or "")
+    return url if re.fullmatch(r"https://[a-z0-9.-]+\.googleusercontent\.com/[\w./=-]+", url) else ""
+
+
+def foto(correo: str) -> str:
+    """Enlace a la foto de Google de la persona, o "" si todavía no ha entrado con su cuenta."""
+    return foto_segura(EMPLEADOS.get(correo, {}).get("foto"))
+
+
+def avatar(correo: str, tam: int = 40, oscuro: bool = True, titulo: str = "") -> str:
+    """Círculo con la foto de Google. Debajo van las iniciales: se ven si no hay foto o si no carga."""
+    img = f'<img src="{foto(correo)}" alt="" referrerpolicy="no-referrer">' if foto(correo) else ""
+    return (f'<span class="fb-av{" oscuro" if oscuro else ""}" title="{escape(titulo or nombre(correo))}" '
+            f'style="width:{tam}px;height:{tam}px;font-size:{round(tam * .38)}px">{escape(iniciales(correo))}{img}</span>')
 
 
 def primer_nombre(correo: str) -> str:
@@ -792,9 +866,12 @@ def barra_superior(actual: str) -> None:
                 with col, st.container(key=f"nav_{'on_' if clave == actual else ''}{clave}"):
                     st.page_link(PAGINAS[clave], label=texto)
             with cols[-1], st.container(key="avatar"):
-                iniciales = "".join(p[0] for p in nombre(st.session_state.correo).split()[:2]).upper()
-                with st.popover(iniciales):
-                    yo = st.session_state.correo
+                yo = st.session_state.correo
+                if foto(yo):   # la foto tapa las iniciales del botón; si no carga, se siguen viendo
+                    html(f'<style>.st-key-avatar button::after {{ content:""; position:absolute; inset:0; pointer-events:none; '
+                         f'border-radius:50%; background:url("{foto(yo)}") center/cover; }}</style>')
+                with st.popover(iniciales(yo)):
+                    html(f'<div style="margin-bottom:10px">{avatar(yo, 56)}</div>')
                     st.markdown(f"**{nombre(yo)}**  \n{puesto(yo)}  \n:gray[{yo}]")
                     if st.button("Sign out", icon=":material/logout:", width="stretch"):
                         cerrar_sesion()
@@ -1121,21 +1198,67 @@ def logo_proyecto(p: dict, tam: int = 54) -> str:
             f'{_e(ini)}</span>')
 
 
+def equipo_de(p: dict) -> list[str]:
+    """Todas las personas del proyecto, empezando por quien lo lidera."""
+    return [p["lider"]] + [c for c in p.get("equipo", []) if c != p["lider"]]
+
+
+def chip_proyecto(p: dict) -> str:
+    return ('<span class="fb-chip">Finished</span>' if p.get("fin") else '<span class="fb-chip ok">Ongoing</span>')
+
+
 def tarjeta_proyecto(p: dict) -> str:
+    """Contenido de la tarjeta (el fondo y la sombra los pone lista_proyectos)."""
     from html import escape as _e
-    equipo = [p["lider"]] + [c for c in p.get("equipo", []) if c != p["lider"]]
+    equipo = equipo_de(p)
     avatares = "".join(
-        f'<span class="av{" lider" if c == p["lider"] else ""}" title="{_e(nombre(c))}'
-        f'{" · Leader" if c == p["lider"] else ""}">{_e("".join(x[0] for x in nombre(c).split()[:2]).upper())}</span>'
-        for c in equipo)
-    estado = ('<span class="fb-chip ok">Ongoing</span>' if not p.get("fin")
-              else '<span class="fb-chip">Finished</span>')
+        avatar(c, 32, oscuro=c == p["lider"], titulo=nombre(c) + (" · Leader" if c == p["lider"] else ""))
+        for c in equipo[:4])
+    if len(equipo) > 4:   # los demás se ven al abrir el proyecto
+        avatares += f'<span class="fb-av" style="width:32px;height:32px;font-size:12px">+{len(equipo) - 4}</span>'
     return (f'<div class="fb-proy"><div class="cab">{logo_proyecto(p)}<div class="t">'
-            f'<b>{_e(p.get("nombre", ""))}</b><span>{_e(p.get("cliente", ""))}</span></div>{estado}</div>'
+            f'<b>{_e(p.get("nombre", ""))}</b><span>{_e(p.get("cliente", ""))}</span></div>{chip_proyecto(p)}</div>'
             f'<div class="fechas">{duracion_proyecto(p)}</div>'
             f'<div class="desc">{_e(p.get("descripcion", ""))}</div>'
             f'<div class="eq"><div class="avs">{avatares}</div>'
-            f'<span>Led by <b>{_e(nombre(p["lider"]))}</b> · {len(equipo)} people</span></div></div>')
+            f'<span>Led by <b>{_e(nombre(p["lider"]))}</b> · <span style="white-space:nowrap">{len(equipo)} people</span></span></div></div>')
+
+
+@st.dialog("Project details", width="large")
+def ventana_proyecto(p: dict) -> None:
+    """Toda la información del proyecto y las personas que participan, con su foto."""
+    equipo = equipo_de(p)
+    dia = lambda t: f"{_fecha_dia(t):%b} {_fecha_dia(t).day}, {_fecha_dia(t).year}" if t else "Present"   # noqa: E731
+    datos = [("Start", dia(p["inicio"]) if p.get("inicio") else "–"), ("End", dia(p.get("fin"))),
+             ("Duration", duracion_proyecto(p).split(" · ")[-1] or "–"), ("Led by", nombre(p["lider"]))]
+    gente = "".join(
+        f'<div>{avatar(c, 48, oscuro=c == p["lider"])}<div><b>{escape(nombre(c))}</b>'
+        f'{" <span class=fb-chip>Leader</span>" if c == p["lider"] else ""}<small>{escape(puesto(c))}</small>'
+        f'</div></div>' for c in equipo)
+    html(f'<div class="fb-pdet"><div class="cab">{logo_proyecto(p, 72)}<div class="t">'
+         f'<b>{escape(p.get("nombre", ""))}</b><span>{escape(p.get("cliente", ""))}</span></div>{chip_proyecto(p)}</div>'
+         f'<div class="datos">{"".join(f"<div><small>{t}</small>{escape(v)}</div>" for t, v in datos)}</div>'
+         f'<h5>About the project</h5></div>')
+    # La descripción va aparte: html() junta las líneas y se perderían los saltos que escribió el líder
+    descripcion = escape(p.get("descripcion") or "No description yet.").replace("\n", "<br>")
+    html(f'<div class="fb-pdet"><div class="desc">{descripcion}</div><h5>Team · {len(equipo)} people</h5>'
+         f'<div class="gente">{gente}</div></div>')
+
+
+def lista_proyectos(proyectos: list[dict], clave: str, acciones=None) -> None:
+    """Tarjetas de proyecto de dos en dos; al picar una se abre ventana_proyecto.
+    "clave" distingue las listas de una misma página. "acciones(p)" dibuja botones dentro de la tarjeta."""
+    with st.container(key=f"proylista_{clave}"):
+        for i in range(0, len(proyectos), 2):
+            for col, p in zip(st.columns(2, gap="medium"), proyectos[i:i + 2]):
+                with col, st.container(key=f"proycard_{clave}_{p['id']}"):
+                    html(tarjeta_proyecto(p))
+                    if st.button(f"Open {p['nombre']}", key=f"proyabrir_{clave}_{p['id']}"):
+                        ventana_proyecto(p)
+                    if acciones:
+                        with st.container(key=f"proyacc_{clave}_{p['id']}", horizontal=True,
+                                          horizontal_alignment="right", gap="small"):
+                            acciones(p)
 
 
 def proyectos_de(correo: str) -> list[dict]:

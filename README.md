@@ -15,8 +15,10 @@ Mientras `MODO_DEMO = true`, se usan datos ficticios para probar.
 4. **Requests**: pedirle feedback (solo Anecdote o Quarterly; Recognition no se pide) a una o varias personas y responder lo que te piden.
 5. **My results**: "Average by competency" (barra = promedio; cada punto = una calificación, con el detalle al pasar el cursor o dar clic), reconocimientos, quarterlies con el avance de cada trimestre y el feedback que tú has dado. Se puede filtrar por trimestre.
 6. **Career path**: Individual Career Path con el Progression Framework: rol actual y siguiente paso, autoevaluación, competencias (tu calificación vs. el promedio de tu feedback), metas SMART y notas para la sesión con tu líder. Abajo, un buzón para mandarle a HR en qué te gustaría participar, qué quieres lograr y con quién te gustaría trabajar.
-7. **Projects** (líderes: Manager I en adelante, según el rol que asigna HR): registran sus proyectos con cliente, logo, descripción, fechas y equipo. A cada persona le aparecen en My results, abajo de las anécdotas.
-8. **HR** (solo la gente en `"hr"` de `config.json` o con *HR access* en Directory): buzón con estatus (Pending / In progress / Attended / Not attended) y nota para la persona, el progreso de todos en una tabla, el detalle visual de cada persona y el directorio (**Directory**): dar de alta personas y asignar puesto, rol y accesos.
+7. **Projects** (líderes: Manager I en adelante, según el rol que asigna HR): registran sus proyectos con cliente, logo, descripción, fechas y equipo. A cada persona le aparecen en My results, abajo de las anécdotas. Al picar una tarjeta se abre toda la información del proyecto y su equipo.
+8. **HR** (solo la gente en `"hr"` de `config.json` o con *HR access* en Directory): buzón con estatus (Pending / In progress / Attended / Not attended) y nota para la persona, un buscador para ver el progreso, el career path y las anécdotas de una persona (la tabla con el progreso de todos está oculta hasta prender *Show everyone's progress*) y el directorio (**Directory**): dar de alta personas y asignar puesto, rol y accesos.
+
+Las fotos de perfil son las de la cuenta de Google: se guardan cuando cada persona entra con *Sign in with Google*. Antes de eso se ven sus iniciales.
 
 Con `MODO_DEMO = true`, el menú del avatar tiene **Act as (demo)** (usar la app como otra persona del directorio), **View as (demo)** (Employee, Leader o HR) y **Delete test data**. Con `MODO_DEMO = false` no aparecen y cada quien es solo quien es.
 
