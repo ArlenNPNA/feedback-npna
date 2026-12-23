@@ -81,7 +81,7 @@ with tab_res:
         comun.html('<p class="fb-titulo chico">My projects</p>'
                    '<p class="fb-sub">Projects your leaders added you to, with how long you were on each one.</p>')
         if mis_proy:
-            comun.html(f'<div class="fb-proyectos">{"".join(comun.tarjeta_proyecto(p) for p in mis_proy)}</div>')
+            comun.lista_proyectos(mis_proy, "mios")
         else:
             st.caption("When a leader adds you to a project, it will show up here.")
 

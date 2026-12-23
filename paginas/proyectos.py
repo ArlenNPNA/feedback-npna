@@ -96,18 +96,15 @@ with st.container(key="tarjeta_proy_lista"):
                f'<span class="fb-chip">{len(mios)}</span></p>')
     if not mios:
         st.caption("Projects you add will show up here.")
-    cols = st.columns(2, gap="medium")
-    for i, p in enumerate(mios):
-        with cols[i % 2]:
-            comun.html(comun.tarjeta_proyecto(p))
-            if p["lider"] == yo or comun.es_hr():
-                a, b, _ = st.columns([1, 1, 2], gap="small")
-                if a.button("Edit", key=f"proy_ed_{p['id']}", icon=":material/edit:", width="stretch"):
-                    ss.proy_editar = p["id"]
-                    ss.proy_nonce += 1
-                    st.rerun()
-                if b.button("Delete", key=f"proy_del_{p['id']}", icon=":material/delete:", width="stretch"):
-                    almacen.borrar_proyecto(p["id"])
-                    ss.mensaje_ok = f"Project deleted: {p['nombre']}."
-                    st.rerun()
-            st.write("")
+
+    def acciones(p: dict) -> None:
+        if st.button("Edit", key=f"proy_ed_{p['id']}", icon=":material/edit:"):
+            ss.proy_editar = p["id"]
+            ss.proy_nonce += 1
+            st.rerun()
+        if st.button("Delete", key=f"proy_del_{p['id']}", icon=":material/delete:"):
+            almacen.borrar_proyecto(p["id"])
+            ss.mensaje_ok = f"Project deleted: {p['nombre']}."
+            st.rerun()
+
+    comun.lista_proyectos(mios, "lider", acciones)   # solo llegan aquí los que puede editar

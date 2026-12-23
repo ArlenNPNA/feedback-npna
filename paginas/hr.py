@@ -77,22 +77,22 @@ def serie_trimestres(anecdotas: list[dict]) -> list[tuple[str, float | None]]:
             for q in trimestres]
 
 
-with t_gente, st.container(key="tarjeta_hr_gente"):
-    comun.html('<p class="fb-titulo chico">Everyone\'s progress</p>'
-               '<p class="fb-sub">Overall rating, trend by quarter, recognitions, projects and career plan. '
-               'Pick a person below to see the full detail.</p>')
+def siguiente_rol(rol: str) -> str | None:
+    roles = [r["rol"] for r in comun.PROGRESION["roles"]]
+    return roles[roles.index(rol) + 1] if rol in roles and roles.index(rol) + 1 < len(roles) else None
+
+
+def tabla_progreso() -> None:
+    """La tabla con el progreso de todas las personas (solo se arma cuando HR la muestra)."""
     filas = []
     for c in comun.EMPLEADOS:
         anec = comun.recibido(c, "anecdote")
-        serie = serie_trimestres(anec)
         plan = datos["planes"].get(c, {})
-        roles = [r["rol"] for r in comun.PROGRESION["roles"]]
         rol = comun.rol_de(c)
-        sig = roles[roles.index(rol) + 1] if rol in roles and roles.index(rol) + 1 < len(roles) else "—"
         filas.append({
-            "Person": comun.nombre(c), "Role": rol, "Next step": sig,
+            "Person": comun.nombre(c), "Role": rol, "Next step": siguiente_rol(rol) or "—",
             "Overall": comun.promedio_general(anec),
-            "Trend": [v for _, v in serie if v is not None],
+            "Trend": [v for _, v in serie_trimestres(anec) if v is not None],
             "Anecdotes": len(anec), "Recognitions": len(comun.recibido(c, "recognition")),
             "Projects": len(comun.proyectos_de(c)),
             "Career plan": plan.get("estado", "Not started") if plan else "Not started",
@@ -105,73 +105,114 @@ with t_gente, st.container(key="tarjeta_hr_gente"):
             "Trend": st.column_config.LineChartColumn("Trend by quarter", y_min=1, y_max=5),
         })
 
-    st.write("")
-    persona = st.selectbox("See a person's progress", list(comun.EMPLEADOS), index=None,
-                           format_func=comun.etiqueta_persona, placeholder="Choose a person", key="hr_persona")
+
+def ver_progreso(persona: str, anec: list[dict]) -> None:
+    g1, g2 = st.columns([1.6, 1], gap="large")
+    with g1:
+        st.markdown("**Average by competency**")
+        if anec:
+            comun.grafica_competencias(anec, key=f"hr_graf_{persona}")
+        else:
+            st.caption("No ratings yet.")
+    with g2:
+        st.markdown("**Progress by quarter**")
+        comun.html(comun.grafica_avance(serie_trimestres(anec)).replace("fb-qgraf", "fb-qgraf fija")
+                   .replace("Your progress", "Overall rating"))
+
+    st.markdown("**Projects**")
+    proy = comun.proyectos_de(persona)
+    if proy:
+        comun.lista_proyectos(proy, "persona")
+    else:
+        st.caption("No projects yet.")
+
+
+def ver_carrera(persona: str) -> None:
+    plan = datos["planes"].get(persona, {})
+    st.markdown("**Career plan**")
+    if plan:
+        metas = [m for m in plan.get("metas", []) if (m.get("meta") or "").strip()]
+        st.caption(f"Status: {plan.get('estado', '—')} · Leader: "
+                   f"{comun.nombre(plan['lider']) if plan.get('lider') else '—'} · "
+                   f"Last saved {comun.fecha_bonita(plan['actualizado']) if plan.get('actualizado') else '—'}")
+        if metas:
+            st.dataframe(pd.DataFrame(metas).rename(columns={
+                "meta": "Goal", "tipo": "Type", "competencia": "Competency", "habilidad": "Skill",
+                "como": "How", "fecha": "Target date", "estado": "Status"}), hide_index=True, width="stretch")
+        else:
+            st.caption("No SMART goals yet.")
+    else:
+        st.caption("This person hasn't saved a career plan yet.")
+
+    pide = [s for s in solicitudes if s["de"] == persona]
+    if pide:
+        st.markdown("**Requests to HR**")
+        for s in pide:
+            comun.html(f'<div style="margin:4px 0">{comun.chip_estado_hr(s["estado"])} '
+                       f'<span style="font-size:14px">{comun.fecha_bonita(s["fecha"])} · '
+                       f'{escape(s["participar"] or s["lograr"] or s["mensaje"])}</span></div>')
+
+
+def ver_anecdotas(persona: str, anec: list[dict]) -> None:
+    a, b = st.columns([3, 1], vertical_alignment="center")
+    with a:
+        comun.html(f'<p class="fb-titulo chico">Anecdotes about {escape(comun.primer_nombre(persona))} '
+                   f'<span class="fb-chip">{len(anec)}</span></p>'
+                   '<p class="fb-sub">Hover over each button to read what they wrote.</p>')
+    b.button("Back", key="hr_anec_cerrar", icon=":material/arrow_back:", type="secondary", width="stretch",
+             on_click=lambda: ss.update(hr_anecdotas=False))
+    if anec:
+        comun.html(comun.tarjetas_valores(anec))
+    else:
+        st.caption("No anecdotes yet.")
+
+
+with t_gente, st.container(key="tarjeta_hr_gente"):
+    comun.html('<p class="fb-titulo chico">Find a person</p>'
+               '<p class="fb-sub">Search by name to see their progress or their career path.</p>')
+    persona = st.selectbox("Person", sorted(comun.EMPLEADOS, key=comun.nombre), index=None, key="hr_persona",
+                           format_func=comun.etiqueta_persona, placeholder="Type a name",
+                           label_visibility="collapsed", on_change=lambda: ss.update(hr_anecdotas=False))
     if persona:
         anec = comun.recibido(persona, "anecdote")
-        recs = comun.recibido(persona, "recognition")
-        plan = datos["planes"].get(persona, {})
         rol = comun.rol_de(persona)
-        roles = [r["rol"] for r in comun.PROGRESION["roles"]]
-        sig = roles[roles.index(rol) + 1] if rol in roles and roles.index(rol) + 1 < len(roles) else None
+        sig = siguiente_rol(rol)
         general = comun.promedio_general(anec)
 
         a, b = st.columns([1.4, 1], gap="large", vertical_alignment="center")
         with a:
             meta = (f' → <b style="color:{comun.color_rol(sig)}">{escape(sig)}</b>' if sig else "")
-            comun.html(f'<p class="fb-titulo" style="margin-top:8px">{escape(comun.nombre(persona))}</p>'
+            comun.html(f'<div style="display:flex;align-items:center;gap:18px;margin-top:8px">{comun.avatar(persona, 72)}'
+                       f'<div><p class="fb-titulo">{escape(comun.nombre(persona))}</p>'
                        f'<p class="fb-sub">{escape(comun.puesto(persona))}</p>'
-                       f'<p style="font-size:15px;margin-top:6px"><b style="color:{comun.color_rol(rol)}">'
-                       f'{escape(rol)}</b>{meta}</p>')
-        with b:
-            with st.container(horizontal=True, gap="small"):
-                for v, k in [(f"{general:.1f}" if general else "–", "Overall"), (str(len(anec)), "Anecdotes"),
-                             (str(len(recs)), "Recognitions")]:
-                    with st.container(key=f"kpi_hrp_{k.lower()}"):
-                        comun.html(f'<div class="v">{v}</div><div class="k">{k}</div>')
+                       f'<p style="font-size:15px;margin:0"><b style="color:{comun.color_rol(rol)}">'
+                       f'{escape(rol)}</b>{meta}</p></div></div>')
+        with b, st.container(horizontal=True, gap="small"):
+            for v, k in [(f"{general:.1f}" if general else "–", "Overall"), (str(len(anec)), "Anecdotes"),
+                         (str(len(comun.recibido(persona, "recognition"))), "Recognitions")]:
+                with st.container(key=f"kpi_hrp_{k.lower()}"):
+                    comun.html(f'<div class="v">{v}</div><div class="k">{k}{" ›" if k == "Anecdotes" else ""}</div>')
+                    if k == "Anecdotes":   # botón invisible que cubre la tarjeta
+                        st.button("See anecdotes", key="kpiabrir_anecdotas",
+                                  on_click=lambda: ss.update(hr_anecdotas=True))
 
-        g1, g2 = st.columns([1.6, 1], gap="large")
-        with g1:
-            st.markdown("**Average by competency**")
-            if anec:
-                comun.grafica_competencias(anec, key=f"hr_graf_{persona}")
-            else:
-                st.caption("No ratings yet.")
-        with g2:
-            st.markdown("**Progress by quarter**")
-            comun.html(comun.grafica_avance(serie_trimestres(anec)).replace("fb-qgraf", "fb-qgraf fija")
-                       .replace("Your progress", "Overall rating"))
-
-        st.markdown("**Projects**")
-        proy = comun.proyectos_de(persona)
-        if proy:
-            comun.html(f'<div class="fb-proyectos">{"".join(comun.tarjeta_proyecto(p) for p in proy)}</div>')
+        st.write("")
+        if ss.get("hr_anecdotas"):
+            ver_anecdotas(persona, anec)
         else:
-            st.caption("No projects yet.")
-
-        st.markdown("**Career plan**")
-        if plan:
-            metas = [m for m in plan.get("metas", []) if (m.get("meta") or "").strip()]
-            st.caption(f"Status: {plan.get('estado', '—')} · Leader: "
-                       f"{comun.nombre(plan['lider']) if plan.get('lider') else '—'} · "
-                       f"Last saved {comun.fecha_bonita(plan['actualizado']) if plan.get('actualizado') else '—'}")
-            if metas:
-                st.dataframe(pd.DataFrame(metas).rename(columns={
-                    "meta": "Goal", "tipo": "Type", "competencia": "Competency", "habilidad": "Skill",
-                    "como": "How", "fecha": "Target date", "estado": "Status"}), hide_index=True, width="stretch")
+            # Se guarda aparte del widget para que no se pierda al entrar y salir de las anécdotas
+            ss._hr_vista_w = ss.get("hr_vista", "Progress")
+            st.segmented_control("Show", ["Progress", "Career path"], key="_hr_vista_w", label_visibility="collapsed",
+                                 on_change=lambda: ss.update(hr_vista=ss._hr_vista_w or "Progress"))
+            if ss.get("hr_vista", "Progress") == "Progress":
+                ver_progreso(persona, anec)
             else:
-                st.caption("No SMART goals yet.")
-        else:
-            st.caption("This person hasn't saved a career plan yet.")
+                ver_carrera(persona)
 
-        pide = [s for s in solicitudes if s["de"] == persona]
-        if pide:
-            st.markdown("**Requests to HR**")
-            for s in pide:
-                comun.html(f'<div style="margin:4px 0">{comun.chip_estado_hr(s["estado"])} '
-                           f'<span style="font-size:14px">{comun.fecha_bonita(s["fecha"])} · '
-                           f'{escape(s["participar"] or s["lograr"] or s["mensaje"])}</span></div>')
+with t_gente, st.container(key="tarjeta_hr_todos"):
+    if st.toggle("Show everyone's progress", key="hr_ver_todos"):
+        comun.html('<p class="fb-sub">Overall rating, trend by quarter, recognitions, projects and career plan.</p>')
+        tabla_progreso()
 
 # =========================================================================
 # TODOS LOS PROYECTOS
@@ -182,7 +223,7 @@ with t_proy, st.container(key="tarjeta_hr_proy"):
     comun.html(f'<p class="fb-titulo chico">All projects <span class="fb-chip">{len(proyectos)}</span></p>'
                '<p class="fb-sub">Leaders add and edit them in Projects.</p>')
     if proyectos:
-        comun.html(f'<div class="fb-proyectos">{"".join(comun.tarjeta_proyecto(p) for p in proyectos)}</div>')
+        comun.lista_proyectos(proyectos, "hr")
     else:
         st.caption("No projects yet.")
 

@@ -25,7 +25,7 @@ columnas que sirven para buscar):
   planes          correo, actualizado, datos       (Individual Career Path)
   proyectos       id, lider, actualizado, datos
   solicitudes_hr  id, de, estado, fecha, datos     (buzón de HR)
-  personas        correo, nombre, primer_acceso, ultimo_acceso   (quién ha entrado)
+  personas        correo, nombre, primer_acceso, ultimo_acceso, foto   (quién ha entrado; foto = enlace a su foto de Google)
   directorio      clave, datos                     (puesto, rol y accesos que asigna HR desde la página)
   meta            clave, valor                     (ej. si ya se cargaron los datos iniciales)
 
@@ -53,7 +53,8 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import JSON, Column, MetaData, String, Table, Text, create_engine, delete, insert, select, update
+from sqlalchemy import (JSON, Column, MetaData, String, Table, Text, create_engine, delete, insert, inspect, select,
+                        text, update)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import Connection, Engine
 
@@ -108,7 +109,7 @@ T_SOLICITUDES_HR = _tabla("solicitudes_hr", Column("id", String(32), primary_key
                           Column("de", String(200), index=True), Column("estado", String(20)),
                           Column("fecha", String(16)))
 T_PERSONAS = Table("personas", _meta, Column("correo", String(200), primary_key=True), Column("nombre", Text),
-                   Column("primer_acceso", String(16)), Column("ultimo_acceso", String(16)))
+                   Column("primer_acceso", String(16)), Column("ultimo_acceso", String(16)), Column("foto", Text))
 # La clave es el correo; lo que se guarda en modo demo lleva "demo:" antes, para que nadie se dé accesos
 # en el demo y los conserve cuando se apague (ver directorio()).
 T_DIRECTORIO = _tabla("directorio", Column("clave", String(210), primary_key=True))
@@ -144,9 +145,19 @@ def motor() -> Engine:
         if _motor is None:
             m = create_engine(url_base(), pool_pre_ping=True, pool_recycle=1800)
             _meta.create_all(m)
+            _agregar_columna_foto(m)
             _sembrar_si_hace_falta(m)
             _motor = m
     return _motor
+
+
+def _agregar_columna_foto(m: Engine) -> None:
+    """Las bases creadas antes de que se guardara la foto de Google no tienen esa columna: se agrega sin tocar lo demás."""
+    if any(c["name"] == "foto" for c in inspect(m).get_columns("personas")):
+        return
+    si_falta = "IF NOT EXISTS " if m.dialect.name == "postgresql" else ""
+    with m.begin() as con:
+        con.execute(text(f"ALTER TABLE personas ADD COLUMN {si_falta}foto TEXT"))
 
 
 def ahora() -> str:
@@ -316,23 +327,29 @@ def actualizar_solicitud_hr(sol_id: str, estado: str, nota: str) -> None:
 # ---------------------------------------------------------------------------
 # Personas que han entrado (para que aparezcan en el directorio aunque no estén en config.json)
 # ---------------------------------------------------------------------------
-def registrar_persona(correo: str, nombre: str) -> None:
+def registrar_persona(correo: str, nombre: str, foto: str = "") -> None:
     with _escribir() as con:
         existe = con.execute(select(T_PERSONAS.c.correo).where(T_PERSONAS.c.correo == correo)).first()
         if existe:
-            cambios = {"ultimo_acceso": ahora()}
+            cambios = {"ultimo_acceso": ahora(), "foto": foto}
             if nombre:
                 cambios["nombre"] = nombre
             con.execute(update(T_PERSONAS).where(T_PERSONAS.c.correo == correo).values(**cambios))
         else:
-            con.execute(insert(T_PERSONAS).values(correo=correo, nombre=nombre or "",
+            con.execute(insert(T_PERSONAS).values(correo=correo, nombre=nombre or "", foto=foto,
                                                   primer_acceso=ahora(), ultimo_acceso=ahora()))
+
+
+def cuentas() -> dict[str, dict]:
+    """{correo: {"nombre", "foto"}} de todas las personas que han entrado alguna vez."""
+    with motor().connect() as con:
+        return {f.correo: {"nombre": f.nombre, "foto": f.foto or ""}
+                for f in con.execute(select(T_PERSONAS.c.correo, T_PERSONAS.c.nombre, T_PERSONAS.c.foto))}
 
 
 def personas() -> dict[str, str]:
     """{correo: nombre} de todas las personas que han entrado alguna vez."""
-    with motor().connect() as con:
-        return {f.correo: f.nombre for f in con.execute(select(T_PERSONAS.c.correo, T_PERSONAS.c.nombre))}
+    return {correo: c["nombre"] for correo, c in cuentas().items()}
 
 
 # ---------------------------------------------------------------------------

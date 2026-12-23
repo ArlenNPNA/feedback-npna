@@ -81,7 +81,8 @@ def sesion_google() -> None:
     if ss.get("correo_real") != correo:
         ss.clear()
         ss.correo_real = ss.correo = correo
-        almacen.registrar_persona(correo, str(st.user.get("name") or ""))
+        almacen.registrar_persona(correo, str(st.user.get("name") or ""), comun.foto_segura(st.user.get("picture")))
+        comun.actualizar_directorio()   # para que su foto se vea desde la primera pantalla
     if not almacen.modo_demo():
         ss.correo = correo   # fuera del demo nadie puede actuar como otra persona
 
